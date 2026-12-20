@@ -1,0 +1,142 @@
+using PxtlCa.XmlCommentMarkDownGenerator.Tests.Util;
+using System.Xml.Linq;
+using Xunit;
+
+namespace PxtlCa.XmlCommentMarkDownGenerator.Tests;
+
+public class TagRendererTests {
+    static ConversionContext Context() {
+        return new ConversionContext {
+            AssemblyName = "TestAssembly",
+            UnexpectedTagAction = UnexpectedTagActionEnum.Accept,
+            WarningLogger = new TestWarningLogger()
+        };
+    }
+
+    static string Md(string xml) {
+        return XElement.Parse(xml).ToMarkDown(Context());
+    }
+
+    [Fact]
+    public void Member_T_RendersTypeHeading() {
+        var result = Md("<member name='T:TestAssembly.Foo'><summary>Foo docs.</summary></member>");
+        Assert.Contains("## Type Foo", result);
+    }
+
+    [Theory]
+    [InlineData("M:", "#### Method")]
+    [InlineData("F:", "#### Field")]
+    [InlineData("P:", "#### Property")]
+    [InlineData("E:", "#### Event")]
+    public void Member_Prefixes_RenderHeadings(string prefix, string heading) {
+        var result = Md($"<member name='{prefix}TestAssembly.Foo.Bar'><summary>Bar docs.</summary></member>");
+        Assert.Contains(heading, result);
+    }
+
+    [Fact]
+    public void Member_NameStripsAssemblyNamespace() {
+        var result = Md("<member name='M:TestAssembly.Foo.Bar(int)'><summary>Bar docs.</summary></member>");
+        Assert.Contains("Method Foo.Bar(int)", result);
+    }
+
+    [Fact]
+    public void Doc_RendersAssemblyHeading() {
+        var xml = "<doc><assembly><name>MyAsm</name></assembly><members><member name='T:MyAsm.Foo'><summary>Foo docs.</summary></member></members></doc>";
+        var result = Md(xml);
+        Assert.StartsWith("# MyAsm #", result);
+        Assert.Contains("## Type Foo", result);
+    }
+
+    [Fact]
+    public void Summary_RendersTextWithWhitespaceCollapsed() {
+        var result = Md("<summary>Line one.\n\tLine two.</summary>");
+        Assert.Contains("Line one. Line two.", result);
+    }
+
+    [Fact]
+    public void Summary_RendersNestedInlineCodeText() {
+        var result = Md("<summary>A <c>code</c> statement.</summary>");
+        Assert.Contains("A  `code`  statement.", result);
+    }
+
+    [Fact]
+    public void Summary_UnsupportedInlineTag_AcceptDropsText() {
+        // <b> is not a recognized XML-doc tag; under Accept its text is dropped.
+        var result = Md("<summary>A <b>bold</b> statement.</summary>");
+        Assert.Contains("A  statement.", result);
+    }
+
+    [Fact]
+    public void Param_RendersFirstParamTable() {
+        var result = Md("<member name='M:TestAssembly.Foo.Bar(int)'><param name='zeta42'>The zeta value.</param></member>");
+        Assert.Contains("|Name | Description |", result);
+        Assert.Contains("|zeta42: |The zeta value.|", result);
+    }
+
+    [Fact]
+    public void ParamRef_RendersInlineCode() {
+        var result = Md("<summary>See <paramref name='x'/> for more.</summary>");
+        Assert.Contains("`x`", result);
+    }
+
+    [Fact]
+    public void Returns_RendersBoldLabel() {
+        var result = Md("<returns>The result value.</returns>");
+        Assert.Contains("**Returns**: The result value.", result);
+    }
+
+    [Fact]
+    public void Example_RendersExampleHeading() {
+        var result = Md("<example>var x = Do();</example>");
+        Assert.Contains("##### Example: var x = Do();", result);
+    }
+
+    [Fact]
+    public void Code_RendersFencedBlock() {
+        var result = Md("<code lang='cs'>int x = 42;</code>");
+        Assert.Contains("###### cs code", result);
+        Assert.Contains("```", result);
+        Assert.Contains("int x = 42;", result);
+    }
+
+    [Fact]
+    public void See_RendersPageLink() {
+        var result = Md("<see cref='T:TestAssembly.Foo'>Click here</see>");
+        Assert.Contains("[[Click here|T:TestAssembly.Foo]]", result);
+    }
+
+    [Fact]
+    public void See_RendersAnchorLink() {
+        var result = Md("<see cref='!:#top'>To the top</see>");
+        Assert.Contains("To the top](!:#top)", result);
+    }
+
+    [Fact]
+    public void Exception_RendersCrefLink() {
+        var result = Md("<exception cref='T:System.InvalidOperationException'>Thrown when invalid.</exception>");
+        Assert.Contains("[[T:System.InvalidOperationException|T:System.InvalidOperationException]]: Thrown when invalid.", result);
+    }
+
+    [Fact]
+    public void TypeParam_RendersTableRow() {
+        var result = Md("<typeparam name='T'>The type parameter.</typeparam>");
+        Assert.Contains("|T: |The type parameter.|", result);
+    }
+
+    [Fact]
+    public void Remarks_RendersBlockquote() {
+        var result = Md("<remarks>Extra note.</remarks>");
+        Assert.Contains(">Extra note.", result);
+    }
+
+    [Fact]
+    public void Value_RendersBoldLabel() {
+        var result = Md("<value>The property value.</value>");
+        Assert.Contains("**Value**: The property value.", result);
+    }
+
+    [Fact]
+    public void None_RendersEmpty() {
+        Assert.Equal("", Md("<none>anything</none>"));
+    }
+}

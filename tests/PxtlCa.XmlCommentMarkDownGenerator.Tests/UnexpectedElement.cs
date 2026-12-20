@@ -30,4 +30,20 @@ public class UnexpectedElement {
         var testOutput = normalizeSpace.Replace(testInput.ToMarkDown(context), " ");
         Assert.Contains(warningLogger.WarningList, w => w.Contains("Unknown element type"));
     }
+
+    [Fact]
+    public void TestUnexpectedElementAccept() {
+        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.UnexpectedElement_input.xml";
+        var testInput = Helper.FetchResourceAsString(inputResourceName);
+        var warningLogger = new TestWarningLogger();
+        var context = new ConversionContext {
+            UnexpectedTagAction = UnexpectedTagActionEnum.Accept,
+            WarningLogger = warningLogger
+        };
+
+        var testOutput = testInput.ToMarkDown(context);
+
+        Assert.Empty(warningLogger.WarningList);
+        Assert.Contains("The TestType type.", testOutput);
+    }
 }

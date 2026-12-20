@@ -38,9 +38,17 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         public ITaskItem SourceDocumentDirPath { get; set; }
 
         /// <summary>
-        /// Defaults to Error. Event to execute when an unexpected tag is found. 
+        /// Action to take when an unexpected tag is found.  One of
+        /// <c>Error</c> or <c>Warn</c> (case-insensitive).  Defaults to <c>Error</c>.
         /// </summary>
-        public UnexpectedTagActionEnum UnexpectedTagAction { get; set; } = UnexpectedTagActionEnum.Error;
+        /// <remarks>
+        /// Typed as a string rather than <see cref="UnexpectedTagActionEnum"/>
+        /// because MSBuild resolves task parameter types via the host process;
+        /// an enum defined in the task assembly cannot be resolved when the
+        /// task assembly is loaded in its own assembly load context, which
+        /// crashes MSBuild with a NullReferenceException.
+        /// </remarks>
+        public string UnexpectedTagAction { get; set; }
 
         /// <summary>
         /// Runs the task as configured
@@ -50,6 +58,15 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
             if (InputXml.Length == 0) {
                 Log.LogError($"{nameof(InputXml)} cannot be empty.");
                 return false;
+            }
+
+            var unexpectedTagAction = UnexpectedTagActionEnum.Error;
+            if (!string.IsNullOrWhiteSpace(UnexpectedTagAction)) {
+                if (!Enum.TryParse<UnexpectedTagActionEnum>(UnexpectedTagAction, true, out var parsedAction)) {
+                    Log.LogError($"{nameof(UnexpectedTagAction)} must be one of 'Error' or 'Warn' (case-insensitive), got '{UnexpectedTagAction}'.");
+                    return false;
+                }
+                unexpectedTagAction = parsedAction;
             }
 
             if (File.Exists(TargetDocumentDirPath.ItemSpec)) {
@@ -122,7 +139,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
             }
 
             try {
-                GenerateFiles(sourceDocumentsToExecute);
+                GenerateFiles(sourceDocumentsToExecute, unexpectedTagAction);
                 return true;
             } catch (Exception ex) {
                 LoggedException = ex;
@@ -177,7 +194,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         }
 
         private static readonly Regex EmptyFrontMatterRegex
-            = new Regex(@"---\s+");
+            = new Regex(@"^---\s*$");
         private YamlOptions ReadOptionsFromString(string frontMatter) {
             //HACK: Yaml deserializer continues a simple ---\r\n\ to *not* be a valid YAML doc.
             //we want to consider that a valid YAML doc.
@@ -200,7 +217,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         /// </summary>
         public Exception LoggedException { get; set; }
 
-        private void GenerateFiles(IEnumerable<TransformationInput> inputs) {
+        private void GenerateFiles(IEnumerable<TransformationInput> inputs, UnexpectedTagActionEnum unexpectedTagAction) {
             var groupedInputs = inputs.GroupBy(input => input.RelativeOutputPath, StringComparer.OrdinalIgnoreCase);
 
             foreach (var inputGroup in groupedInputs) {
@@ -215,7 +232,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
                         foreach (var inputXml in input.InputXml) {
                             var context = new ConversionContext() {
                                 AssemblyName = Path.GetFileNameWithoutExtension(inputXml.ItemSpec),
-                                UnexpectedTagAction = UnexpectedTagAction,
+                                UnexpectedTagAction = unexpectedTagAction,
                                 WarningLogger = new BuildMessageWarningLogger(Log)
                             };
 

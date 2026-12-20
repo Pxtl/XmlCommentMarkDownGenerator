@@ -1,9 +1,11 @@
 ---
 id: TASK-003
 title: Expand test coverage + nuget-package integration tests
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@pxtl-clod'
 created_date: '2026-12-19T18:24:03Z'
+updated_date: '2026-12-20T15:03:38Z'
 labels: []
 dependencies:
   - TASK-002
