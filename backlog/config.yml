@@ -1,0 +1,23 @@
+project_name: "XmlCommentMarkDownGenerator"
+default_status: "To Do"
+statuses: ["To Do", "In Progress", "Done"]
+labels: []
+definition_of_done:
+  - build succeeds without warnings
+  - automated test coverage of new functionality
+  - automated tests pass
+  - committed, pushed, PR created, reviewed, and merged
+date_format: "yyyy-mm-dd"
+max_column_width: 20
+default_editor: 'micro'
+auto_open_browser: true
+default_port: 6420
+browser_hostname: "127.0.0.1"
+remote_operations: true
+auto_commit: false
+filesystem_only: false
+bypass_git_hooks: false
+check_active_branches: true
+active_branch_days: 30
+task_prefix: "task"
+zero_padded_ids: 3
