@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Xml.Linq;
 using CommandLine;
+using CommandLine.Text;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator
 {
@@ -15,8 +16,12 @@ namespace PxtlCa.XmlCommentMarkDownGenerator
             // prints usage via GetUsage below.
             var parser = new Parser(with => with.AutoHelp = false);
             var parseResult = parser.ParseArguments(() => new Options(), args);
+            // parseResult.Tag is the 2.x replacement for the 1.x bool return of ParseArguments:
+            // NotParsed means the arguments did not produce an Options instance.
             if (parseResult.Tag != ParserResultType.Parsed)
             {
+                // 1.x Parser.Default printed parse errors + usage to stderr (HelpWriter); 2.x does not.
+                Console.Error.WriteLine(HelpText.AutoBuild(parseResult));
                 return;
             }
             var options = parseResult.Value;
