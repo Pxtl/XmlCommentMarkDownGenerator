@@ -1,17 +1,15 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using YamlDotNet.Serialization;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Options
-{
+namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Model {
     /// <summary>
     /// The options to be deserialized from the front matter found.
     /// </summary>
-    public class YamlOptions
-    {
+    public class YamlOptions {
         [YamlMember(Alias = nameof(UnexpectedTagAction), ApplyNamingConventions = false)]
         public string UnexpectedTagAction { get; set; }
 
@@ -22,22 +20,17 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Options
         //public string AssemblyNames { get; set; }
 
         [YamlIgnore]
-        public UnexpectedTagActionEnum UnexpectedTagActionAsEnum
-        {
-            get
-            {
+        public UnexpectedTagActionEnum UnexpectedTagActionAsEnum {
+            get {
                 if (Enum.TryParse<UnexpectedTagActionEnum>(UnexpectedTagAction, true,
-                        out UnexpectedTagActionEnum result))
-                {
+                        out UnexpectedTagActionEnum result)) {
                     return result;
-                }
-                else
-                {
+                } else {
                     return UnexpectedTagActionEnum.Error;
                 }
             }
         }
-        
+
         //[YamlMember(Alias = "Namespaces", ApplyNamingConventions = false)]
         //public string Namespaces { get; set; }
         [YamlMember(Alias = nameof(OutputFile), ApplyNamingConventions = false)]

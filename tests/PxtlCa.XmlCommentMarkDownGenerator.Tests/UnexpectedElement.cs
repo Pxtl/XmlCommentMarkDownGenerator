@@ -6,11 +6,9 @@ using Xunit;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.Tests;
 
-public class UnexpectedElement
-{
+public class UnexpectedElement {
     [Fact]
-    public void TestUnexpectedElementError()
-    {
+    public void TestUnexpectedElementError() {
         var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.UnexpectedElement_input.xml";
         var testInput = Helper.FetchResourceAsString(inputResourceName);
 
@@ -19,14 +17,12 @@ public class UnexpectedElement
     }
 
     [Fact]
-    public void TestUnexpectedElementWarning()
-    {
+    public void TestUnexpectedElementWarning() {
         var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.UnexpectedElement_input.xml";
         Regex normalizeSpace = new(@"\s+", RegexOptions.Compiled);
         var testInput = Helper.FetchResourceAsString(inputResourceName);
         var warningLogger = new TestWarningLogger();
-        var context = new ConversionContext
-        {
+        var context = new ConversionContext {
             UnexpectedTagAction = UnexpectedTagActionEnum.Warn,
             WarningLogger = warningLogger
         };
