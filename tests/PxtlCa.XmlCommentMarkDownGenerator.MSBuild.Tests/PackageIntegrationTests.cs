@@ -133,17 +133,17 @@ public class Class1 {
     }
 
     static (int ExitCode, string Output) RunDotnet(string workingDir, string args, IDictionary<string, string> env = null) {
-        var psi = new ProcessStartInfo("dotnet", args) {
+        var startInfo = new ProcessStartInfo("dotnet", args) {
             WorkingDirectory = workingDir,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
         if (env != null) {
-            foreach (var kv in env) {
-                psi.Environment[kv.Key] = kv.Value;
+            foreach (var pair in env) {
+                startInfo.Environment[pair.Key] = pair.Value;
             }
         }
-        using var p = Process.Start(psi);
+        using var p = Process.Start(startInfo);
         var stdoutTask = p.StandardOutput.ReadToEndAsync();
         var stderrTask = p.StandardError.ReadToEndAsync();
         var exited = p.WaitForExit(TimeSpan.FromMinutes(10));

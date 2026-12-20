@@ -63,7 +63,7 @@ public class TestMerges {
             SourceDocumentDirPath = new TaskItem(inputDocs),
             TargetDocumentDirPath = new TaskItem(outputDocs),
             InputXml = new ITaskItem[] { new TaskItem(alteredPath) },
-            UnexpectedTagAction = "Accept"
+            UnexpectedTagAction = nameof(UnexpectedTagActionEnum.Accept)
         };
 
         task.Execute();
@@ -92,7 +92,7 @@ public class TestMerges {
             SourceDocumentDirPath = new TaskItem(inputDocs),
             TargetDocumentDirPath = new TaskItem(outputDocs),
             InputXml = new ITaskItem[] { new TaskItem(alteredPath) },
-            UnexpectedTagAction = "Error"
+            UnexpectedTagAction = nameof(UnexpectedTagActionEnum.Error)
         };
 
         var thrown = Record.Exception(() => {

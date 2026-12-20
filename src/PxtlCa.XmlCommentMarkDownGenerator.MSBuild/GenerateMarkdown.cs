@@ -39,7 +39,8 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
 
         /// <summary>
         /// Action to take when an unexpected tag is found.  One of
-        /// <c>Error</c> or <c>Warn</c> (case-insensitive).  Defaults to <c>Error</c>.
+        /// <c>Accept</c>, <c>Warn</c>, or <c>Error</c> (case-insensitive).
+        /// Defaults to <c>Error</c>.
         /// </summary>
         /// <remarks>
         /// Typed as a string rather than <see cref="UnexpectedTagActionEnum"/>
@@ -47,8 +48,11 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         /// an enum defined in the task assembly cannot be resolved when the
         /// task assembly is loaded in its own assembly load context, which
         /// crashes MSBuild with a NullReferenceException.
+        /// The parsed value is held in <see cref="_unexpectedTagAction"/>.
         /// </remarks>
         public string UnexpectedTagAction { get; set; }
+
+        private UnexpectedTagActionEnum _unexpectedTagAction;
 
         /// <summary>
         /// Runs the task as configured
@@ -60,13 +64,12 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
                 return false;
             }
 
-            var unexpectedTagAction = UnexpectedTagActionEnum.Error;
+            _unexpectedTagAction = UnexpectedTagActionEnum.Error;
             if (!string.IsNullOrWhiteSpace(UnexpectedTagAction)) {
-                if (!Enum.TryParse<UnexpectedTagActionEnum>(UnexpectedTagAction, true, out var parsedAction)) {
-                    Log.LogError($"{nameof(UnexpectedTagAction)} must be one of 'Error' or 'Warn' (case-insensitive), got '{UnexpectedTagAction}'.");
+                if (!Enum.TryParse<UnexpectedTagActionEnum>(UnexpectedTagAction, true, out _unexpectedTagAction)) {
+                    Log.LogError($"{nameof(UnexpectedTagAction)} must be one of 'Error', 'Warn', or 'Accept' (case-insensitive), got '{UnexpectedTagAction}'.");
                     return false;
                 }
-                unexpectedTagAction = parsedAction;
             }
 
             if (File.Exists(TargetDocumentDirPath.ItemSpec)) {
@@ -139,7 +142,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
             }
 
             try {
-                GenerateFiles(sourceDocumentsToExecute, unexpectedTagAction);
+                GenerateFiles(sourceDocumentsToExecute);
                 return true;
             } catch (Exception ex) {
                 LoggedException = ex;
@@ -196,7 +199,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         private static readonly Regex EmptyFrontMatterRegex
             = new Regex(@"^---\s*$");
         private YamlOptions ReadOptionsFromString(string frontMatter) {
-            //HACK: Yaml deserializer continues a simple ---\r\n\ to *not* be a valid YAML doc.
+            //HACK: Yaml deserializer considers a simple ---\r\n\ to *not* be a valid YAML doc.
             //we want to consider that a valid YAML doc.
             if (EmptyFrontMatterRegex.IsMatch(frontMatter)) {
                 return new YamlOptions();
@@ -217,7 +220,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         /// </summary>
         public Exception LoggedException { get; set; }
 
-        private void GenerateFiles(IEnumerable<TransformationInput> inputs, UnexpectedTagActionEnum unexpectedTagAction) {
+        private void GenerateFiles(IEnumerable<TransformationInput> inputs) {
             var groupedInputs = inputs.GroupBy(input => input.RelativeOutputPath, StringComparer.OrdinalIgnoreCase);
 
             foreach (var inputGroup in groupedInputs) {
@@ -232,7 +235,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
                         foreach (var inputXml in input.InputXml) {
                             var context = new ConversionContext() {
                                 AssemblyName = Path.GetFileNameWithoutExtension(inputXml.ItemSpec),
-                                UnexpectedTagAction = unexpectedTagAction,
+                                UnexpectedTagAction = _unexpectedTagAction,
                                 WarningLogger = new BuildMessageWarningLogger(Log)
                             };
 
