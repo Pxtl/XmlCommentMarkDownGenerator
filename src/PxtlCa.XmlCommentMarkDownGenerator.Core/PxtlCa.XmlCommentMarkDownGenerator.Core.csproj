@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>PxtlCa.XmlCommentMarkDownGenerator.Core</AssemblyName>
+    <RootNamespace>PxtlCa.XmlCommentMarkDownGenerator</RootNamespace>
+    <Description>Converts Visual Studio XML documentation files to GitHub-flavored Markdown.</Description>
+  </PropertyGroup>
+
+</Project>

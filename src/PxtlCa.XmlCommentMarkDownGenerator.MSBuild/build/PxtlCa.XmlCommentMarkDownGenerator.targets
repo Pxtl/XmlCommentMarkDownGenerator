@@ -1,0 +1,23 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <UsingTask
+    TaskName="GenerateMarkdown"
+    AssemblyFile="$(MSBuildThisFileDirectory)..\tools\PxtlCa.XmlCommentMarkDownGenerator.MSBuild.dll" />
+
+  <Target Name="AfterBuild">
+    <PropertyGroup>
+      <XCMGXmlFile>$(MSBuildProjectDirectory)\$(OutputPath)$(AssemblyName).xml</XCMGXmlFile>
+    </PropertyGroup>
+    <Warning
+      Condition="!Exists('$(XCMGXmlFile)')"
+      Text="PxtlCa.XmlCommentMarkDownGenerator cannot generate documentation: $(XCMGXmlFile) not found.  Enable XML documentation file output for your project." />
+    <GenerateMarkdown
+      Condition="Exists('$(XCMGXmlFile)')"
+      InputXml="$(XCMGXmlFile)"
+      SourceDocumentDirPath="$(MSBuildProjectDirectory)"
+      TargetDocumentDirPath="$(MSBuildProjectDirectory)\..\Docs"
+      UnexpectedTagAction="Warn"
+    />
+  </Target>
+
+</Project>

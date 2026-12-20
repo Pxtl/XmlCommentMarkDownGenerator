@@ -214,7 +214,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
 
             var input = new StringReader(frontMatter);
             var deserializer = new DeserializerBuilder()
-                .WithNamingConvention(new CamelCaseNamingConvention())
+                .WithNamingConvention(CamelCaseNamingConvention.Instance)
                 .IgnoreUnmatchedProperties()
                 .Build();
             var options = deserializer.Deserialize<YamlOptions>(input);

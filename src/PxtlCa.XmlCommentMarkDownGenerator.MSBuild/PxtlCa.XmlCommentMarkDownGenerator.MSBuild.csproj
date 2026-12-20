@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AssemblyName>PxtlCa.XmlCommentMarkDownGenerator.MSBuild</AssemblyName>
+    <RootNamespace>PxtlCa.XmlCommentMarkDownGenerator.MSBuild</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.14.28" />
+    <PackageReference Include="Microsoft.Build.Framework" Version="17.14.28" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PxtlCa.XmlCommentMarkDownGenerator.Core\PxtlCa.XmlCommentMarkDownGenerator.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup Label="Packing">
+    <IsPackable>true</IsPackable>
+    <PackageId>PxtlCa.XmlCommentMarkDownGenerator</PackageId>
+    <PackageVersion>0.3.0</PackageVersion>
+    <Authors>Pxtl</Authors>
+    <Description>Converts Visual Studio XML documentation files to GitHub-flavored Markdown, as an MSBuild target. Merges generated docs into existing markdown files with optional YAML front-matter control.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup Label="Packing">
+    <None Include="build\PxtlCa.XmlCommentMarkDownGenerator.targets" Pack="true" PackagePath="build\" />
+    <None Include="$(OutputPath)PxtlCa.XmlCommentMarkDownGenerator.MSBuild.dll" Pack="true" PackagePath="tools\" />
+    <None Include="$(OutputPath)PxtlCa.XmlCommentMarkDownGenerator.Core.dll" Pack="true" PackagePath="tools\" />
+    <None Include="$(OutputPath)YamlDotNet.dll" Pack="true" PackagePath="tools\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>

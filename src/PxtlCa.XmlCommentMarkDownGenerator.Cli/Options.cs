@@ -23,10 +23,14 @@ namespace PxtlCa.XmlCommentMarkDownGenerator
         //[Option('v', null, HelpText = "Print details during execution.")]
         //public bool Verbose { get; set; }
 
-        [HelpOption]
-        public string GetUsage()
+        [Option('h', "help", HelpText = "Display this help screen.")]
+        public bool GetHelp { get; set; }
+
+        public string GetUsage(ParserResult<Options> parseResult)
         {
-            return HelpText.AutoBuild(this, (HelpText current) => HelpText.DefaultParsingErrorsHandler(this, current));
+            var help = new HelpText();
+            help.AddOptions(parseResult);
+            return help.ToString();
         }
     }
 }
