@@ -1,9 +1,11 @@
 ---
 id: TASK-002
 title: Merge dotnet-repo-template
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@pxtl-clod'
 created_date: '2026-12-19T18:24:03Z'
+updated_date: '2026-12-20T08:40:17Z'
 labels: []
 dependencies:
   - TASK-001
@@ -31,3 +33,9 @@ Bring in Pxtl's dotnet-repo-template (github.com/Pxtl/dotnet-repo-template) for 
 - [ ] #3 automated tests pass
 - [ ] #4 committed, pushed, PR created, reviewed, and merged
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented in PR #30 (branch merge-dotnet-repo-template, stacked on #29): template files added (AGENTS.md incl. Backlog.md section, CONTRIB.md, Standard.props, doc/standards/, LICENSE, .editorconfig, .gitignore); all 5 csproj import Standard.props; dotnet format whitespace applied (1TBS); MSBuild.Model namespace aligned with folder. Build 0 warnings, 9/9 tests pass. Awaiting review.
+<!-- SECTION:NOTES:END -->

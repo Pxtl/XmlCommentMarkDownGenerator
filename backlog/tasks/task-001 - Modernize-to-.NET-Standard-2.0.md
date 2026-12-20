@@ -1,9 +1,11 @@
 ---
 id: TASK-001
 title: Modernize to .NET Standard 2.0
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@pxtl-clod'
 created_date: '2026-12-19T18:23:29Z'
+updated_date: '2026-12-20T08:40:39Z'
 labels: []
 dependencies: []
 type: chore
@@ -34,3 +36,9 @@ Repo has not been touched in ~8 years. All projects target .NET Framework 4.5.2 
 - [ ] #3 automated tests pass
 - [ ] #4 committed, pushed, PR created, reviewed, and merged
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Implemented in PR #29 (branch feature/netstandard2.0). Awaiting review.
+<!-- SECTION:NOTES:END -->
