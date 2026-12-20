@@ -9,6 +9,10 @@ namespace PxtlCa.XmlCommentMarkDownGenerator
     {
         static void Main(string[] args)
         {
+            // The Parser is configured through this constructor callback (its Settings
+            // are frozen afterwards). AutoHelp=false disables CommandLineParser's
+            // built-in --help handling so our own --help option (Options.GetHelp)
+            // prints usage via GetUsage below.
             var parser = new Parser(with => with.AutoHelp = false);
             var parseResult = parser.ParseArguments(() => new Options(), args);
             if (parseResult.Tag != ParserResultType.Parsed)
