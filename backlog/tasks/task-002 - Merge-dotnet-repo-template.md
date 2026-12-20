@@ -1,11 +1,11 @@
 ---
 id: TASK-002
 title: Merge dotnet-repo-template
-status: In Progress
+status: Done
 assignee:
   - '@pxtl-clod'
 created_date: '2026-12-19T18:24:03Z'
-updated_date: '2026-12-20T11:21:43Z'
+updated_date: '2026-12-20T15:03:38Z'
 labels: []
 dependencies:
   - TASK-001
@@ -21,17 +21,17 @@ Bring in Pxtl's dotnet-repo-template (github.com/Pxtl/dotnet-repo-template) for 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 AGENTS.md, CONTRIBUTING.md, Standard.props, doc/standards/, TODO.md, LICENSE present and consistent with dotnet-repo-template
-- [ ] #2 All csproj files import Standard.props
-- [ ] #3 AGENTS.md includes the backlog.md CLI instructions section
+- [x] #1 AGENTS.md, CONTRIBUTING.md, Standard.props, doc/standards/, TODO.md, LICENSE present and consistent with dotnet-repo-template
+- [x] #2 All csproj files import Standard.props
+- [x] #3 AGENTS.md includes the backlog.md CLI instructions section
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 build succeeds without warnings
-- [ ] #2 automated test coverage of new functionality
-- [ ] #3 automated tests pass
-- [ ] #4 committed, pushed, PR created, reviewed, and merged
+- [x] #1 build succeeds without warnings
+- [x] #2 automated test coverage of new functionality
+- [x] #3 automated tests pass
+- [x] #4 committed, pushed, PR created, reviewed, and merged
 <!-- DOD:END -->
 
 ## Implementation Notes
