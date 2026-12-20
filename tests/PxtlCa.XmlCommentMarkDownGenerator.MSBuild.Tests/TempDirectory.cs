@@ -1,25 +1,17 @@
 namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;
 
-internal sealed class TempDirectory : IDisposable
-{
-    public TempDirectory()
-    {
+internal sealed class TempDirectory : IDisposable {
+    public TempDirectory() {
         Path = Directory.CreateTempSubdirectory("XCMG").FullName;
     }
 
     public string Path { get; }
 
-    public void Dispose()
-    {
-        try
-        {
+    public void Dispose() {
+        try {
             Directory.Delete(Path, true);
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
+        } catch (IOException) {
+        } catch (UnauthorizedAccessException) {
         }
     }
 }

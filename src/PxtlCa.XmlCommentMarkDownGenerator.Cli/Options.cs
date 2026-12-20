@@ -1,10 +1,8 @@
-﻿using CommandLine;
+using CommandLine;
 using CommandLine.Text;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator
-{
-    public class Options
-    {
+namespace PxtlCa.XmlCommentMarkDownGenerator {
+    public class Options {
         [Option('i', "inputfile", HelpText = "Input xml file to read.")]
         public string InputFile { get; set; }
 
@@ -26,8 +24,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator
         [Option('h', "help", HelpText = "Display this help screen.")]
         public bool GetHelp { get; set; }
 
-        public string GetUsage(ParserResult<Options> parseResult)
-        {
+        public string GetUsage(ParserResult<Options> parseResult) {
             var help = new HelpText();
             help.AddOptions(parseResult);
             return help.ToString();

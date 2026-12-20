@@ -5,13 +5,11 @@ using Xunit;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.Tests;
 
-public class ElementTests
-{
+public class ElementTests {
     private static readonly Regex NormalizeSpace = new(@"\s+", RegexOptions.Compiled);
 
     [Fact]
-    public void ElementPara()
-    {
+    public void ElementPara() {
         var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.ElementPara_input.xml";
         var testInput = Helper.FetchResourceAsString(inputResourceName);
 
@@ -20,8 +18,7 @@ public class ElementTests
     }
 
     [Fact]
-    public void ElementC()
-    {
+    public void ElementC() {
         var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.ElementC_input.xml";
         var testInput = Helper.FetchResourceAsString(inputResourceName);
 
@@ -30,8 +27,7 @@ public class ElementTests
     }
 
     [Fact]
-    public void ElementParam()
-    {
+    public void ElementParam() {
         var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.ElementParam_input.xml";
         var testInput = Helper.FetchResourceAsString(inputResourceName);
 

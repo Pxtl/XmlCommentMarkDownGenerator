@@ -5,11 +5,9 @@ using Xunit;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.Tests;
 
-public class Regression
-{
+public class Regression {
     [Fact]
-    public void TestBigVariantXml()
-    {
+    public void TestBigVariantXml() {
         var testInput = Helper.GetRegressionTestXml();
         var expectedOutput = Helper.FetchResourceAsString("PxtlCa.XmlCommentMarkDownGenerator.Tests.RegressionBigVariant_output.md");
         Regex normalizeSpace = new(@"\s+", RegexOptions.Compiled);

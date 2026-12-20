@@ -7,8 +7,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;
 /// A minimal recording <see cref="IBuildEngine"/> so <see cref="GenerateMarkdown"/>
 /// can be executed outside of a real MSBuild process.
 /// </summary>
-public class TestBuildEngine : IBuildEngine
-{
+public class TestBuildEngine : IBuildEngine {
     public List<BuildErrorEventArgs> Errors { get; } = [];
     public List<BuildWarningEventArgs> Warnings { get; } = [];
     public List<BuildMessageEventArgs> Messages { get; } = [];

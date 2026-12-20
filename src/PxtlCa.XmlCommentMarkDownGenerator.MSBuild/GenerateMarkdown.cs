@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,16 +10,14 @@ using System.Xml.Linq;
 using System.Xml;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
-using PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Options;
+using PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Model;
 using System.Text.RegularExpressions;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
-{
+namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
     /// <summary>
     /// A task that generates and optionally merges markdown
     /// </summary>
-    public class GenerateMarkdown : Task
-    {
+    public class GenerateMarkdown : Task {
         /// <summary>
         /// The file(s) from which to generate markdown.  This should be in XmlDocumentation format.
         /// </summary>
@@ -48,28 +46,23 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
         /// Runs the task as configured
         /// </summary>
         /// <returns>true if task has succeeded</returns>
-        public override bool Execute()
-        {
-            if (InputXml.Length == 0)
-            {
+        public override bool Execute() {
+            if (InputXml.Length == 0) {
                 Log.LogError($"{nameof(InputXml)} cannot be empty.");
                 return false;
             }
 
-            if (File.Exists(TargetDocumentDirPath.ItemSpec))
-            {
+            if (File.Exists(TargetDocumentDirPath.ItemSpec)) {
                 Log.LogError($"{nameof(TargetDocumentDirPath)} must be a directory, not a file.");
                 return false;
             }
 
-            if (File.Exists(SourceDocumentDirPath.ItemSpec))
-            {
+            if (File.Exists(SourceDocumentDirPath.ItemSpec)) {
                 Log.LogError($"{nameof(SourceDocumentDirPath)} must be a directory, not a file.");
                 return false;
             }
 
-            if (!Directory.Exists(SourceDocumentDirPath.ItemSpec))
-            {
+            if (!Directory.Exists(SourceDocumentDirPath.ItemSpec)) {
                 Log.LogError($"{nameof(SourceDocumentDirPath)} directory does not exist.");
                 return false;
             }
@@ -84,30 +77,26 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
             var sourceDocsWithYaml = markdownSourceDocuments.Where(doc =>
                 doc.Options != null
             );
-            if (sourceDocsWithYaml.Count() > 0)
-            {
+            if (sourceDocsWithYaml.Count() > 0) {
                 sourceDocumentsToExecute = sourceDocsWithYaml.Select(src
                     => new TransformationInput() { SourceDocument = src, InputXml = InputXml }
                 );
             }
 
-            if (sourceDocumentsToExecute == null)
-            {
+            if (sourceDocumentsToExecute == null) {
                 //try check Readme file
                 var readmeSourceDocument = markdownSourceDocuments.SingleOrDefault(src =>
                     Path.GetFileNameWithoutExtension(src.FileName)
                     .Equals("Readme", StringComparison.OrdinalIgnoreCase)
                 );
-                if (readmeSourceDocument != null)
-                {
+                if (readmeSourceDocument != null) {
                     sourceDocumentsToExecute = new[] {
                         new TransformationInput() { SourceDocument = readmeSourceDocument, InputXml = InputXml }
                     };
                 }
             }
 
-            if (sourceDocumentsToExecute == null)
-            {
+            if (sourceDocumentsToExecute == null) {
                 //try check for filename match
                 var matchedNameInputs = markdownSourceDocuments.Join(
                     InputXml,
@@ -115,20 +104,16 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
                     xml => Path.GetFileNameWithoutExtension(xml.ItemSpec),
                     (src, xml) => new TransformationInput() { SourceDocument = src, InputXml = new[] { xml } }
                 );
-                if (matchedNameInputs.Count() > 0)
-                {
+                if (matchedNameInputs.Count() > 0) {
                     sourceDocumentsToExecute = matchedNameInputs;
                 }
             }
 
-            if (sourceDocumentsToExecute == null)
-            {
+            if (sourceDocumentsToExecute == null) {
                 //try create dummies source file, use matching name to xml file
-                sourceDocumentsToExecute = InputXml.Select(xml => new TransformationInput()
-                {
+                sourceDocumentsToExecute = InputXml.Select(xml => new TransformationInput() {
                     InputXml = new[] { xml },
-                    SourceDocument = new SourceDocument()
-                    {
+                    SourceDocument = new SourceDocument() {
                         Body = string.Empty,
                         Options = null,
                         FileName = Path.GetFileNameWithoutExtension(xml.ItemSpec)
@@ -136,13 +121,10 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
                 });
             }
 
-            try
-            {
+            try {
                 GenerateFiles(sourceDocumentsToExecute);
                 return true;
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 LoggedException = ex;
                 Log.LogErrorFromException(ex);
             }
@@ -154,11 +136,9 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
         /// </summary>
         /// <param name="fileName">A Markdown file with a PanDoc-style YAML header.</param>
         /// <returns>A SourceDocument object. Options is null </returns>
-        public SourceDocument GetSourceDocument(string fileName)
-        {
+        public SourceDocument GetSourceDocument(string fileName) {
             GetFileSections(fileName, out string frontMatter, out string body);
-            return new SourceDocument()
-            {
+            return new SourceDocument() {
                 Options = ReadOptionsFromString(frontMatter),
                 FileName = fileName,
                 Body = body
@@ -172,8 +152,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
         /// <param name="frontMatter">the front matter found.  Empty string if missing or trivial.</param>
         /// <param name="body">the body of the source document</param>
         /// <returns>true if front matter indicator(s) are found</returns>
-        public static void GetFileSections(string filePath, out string frontMatter, out string body)
-        {
+        public static void GetFileSections(string filePath, out string frontMatter, out string body) {
             var lines = File.ReadLines(filePath);
             var firstLine = lines.FirstOrDefault() ?? string.Empty;
             var yamlLinesCount = 0;
@@ -182,20 +161,16 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
             {
                 var yamlSB = new StringBuilder();
                 yamlLinesCount = 1;
-                foreach (var line in lines)
-                {
-                    if (line.StartsWith("---") && yamlLinesCount > 1)
-                    {
+                foreach (var line in lines) {
+                    if (line.StartsWith("---") && yamlLinesCount > 1) {
                         break;
                     }
                     yamlSB.AppendLine(line);
                     yamlLinesCount += 1;
                 }
-                
+
                 frontMatter = yamlSB.ToString();
-            }
-            else
-            {
+            } else {
                 frontMatter = string.Empty;
             }
             body = String.Join(Environment.NewLine, lines.Skip(yamlLinesCount));
@@ -203,12 +178,10 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
 
         private static readonly Regex EmptyFrontMatterRegex
             = new Regex(@"---\s+");
-        private YamlOptions ReadOptionsFromString(string frontMatter)
-        {
+        private YamlOptions ReadOptionsFromString(string frontMatter) {
             //HACK: Yaml deserializer continues a simple ---\r\n\ to *not* be a valid YAML doc.
             //we want to consider that a valid YAML doc.
-            if(EmptyFrontMatterRegex.IsMatch(frontMatter))
-            {
+            if (EmptyFrontMatterRegex.IsMatch(frontMatter)) {
                 return new YamlOptions();
             }
 
@@ -227,38 +200,32 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild
         /// </summary>
         public Exception LoggedException { get; set; }
 
-        private void GenerateFiles(IEnumerable<TransformationInput> inputs)
-        {
+        private void GenerateFiles(IEnumerable<TransformationInput> inputs) {
             var groupedInputs = inputs.GroupBy(input => input.RelativeOutputPath, StringComparer.OrdinalIgnoreCase);
 
-            foreach (var inputGroup in groupedInputs)
-            {
+            foreach (var inputGroup in groupedInputs) {
                 var relativeOutputPath = inputGroup.Key;
                 var fullOutputPath = Path.Combine(TargetDocumentDirPath.ItemSpec, relativeOutputPath);
                 Directory.CreateDirectory(Path.GetDirectoryName(fullOutputPath));
 
                 var inputsForOutput = inputGroup.OrderBy(i => i.MergeSequence, CrudeNaturalSort.Instance);
-                using (var sw = new StreamWriter(fullOutputPath))
-                {
-                    foreach (var input in inputsForOutput)
-                    {
+                using (var sw = new StreamWriter(fullOutputPath)) {
+                    foreach (var input in inputsForOutput) {
                         sw.WriteLine(input.SourceDocument.Body);
-                        foreach (var inputXml in input.InputXml)
-                        {
+                        foreach (var inputXml in input.InputXml) {
                             var context = new ConversionContext() {
                                 AssemblyName = Path.GetFileNameWithoutExtension(inputXml.ItemSpec),
                                 UnexpectedTagAction = UnexpectedTagAction,
                                 WarningLogger = new BuildMessageWarningLogger(Log)
                             };
 
-                            using (var sr = new StreamReader(inputXml.ItemSpec))
-                            {
+                            using (var sr = new StreamReader(inputXml.ItemSpec)) {
                                 var xml = sr.ReadToEnd();
                                 var doc = XDocument.Parse(xml);
                                 var md = doc.Root.ToMarkDown(context);
                                 sw.WriteLine(md);
                             }
-                        }                      
+                        }
                     }
                 }
             }

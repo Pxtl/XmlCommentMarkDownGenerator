@@ -1,13 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator
-{
-    public class TagRenderer
-    {
-        public TagRenderer(string formatString, Func<XElement, ConversionContext, IEnumerable<string>> valueExtractor)
-        {
+namespace PxtlCa.XmlCommentMarkDownGenerator {
+    public class TagRenderer {
+        public TagRenderer(string formatString, Func<XElement, ConversionContext, IEnumerable<string>> valueExtractor) {
             FormatString = formatString;
             ValueExtractor = valueExtractor;
         }
@@ -20,8 +17,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator
             IEnumerable<string> //resultant list of values that will get used with formatString
         > ValueExtractor;
 
-        public static Dictionary<string, TagRenderer> Dict { get; } = new Dictionary<String, TagRenderer>()
-        {
+        public static Dictionary<string, TagRenderer> Dict { get; } = new Dictionary<String, TagRenderer>() {
             ["doc"] = new TagRenderer(
                 "# {0} #\n\n{1}\n\n",
                 (x, context) => new[]{
@@ -116,5 +112,5 @@ namespace PxtlCa.XmlCommentMarkDownGenerator
         };
     }
 
-    
+
 }

@@ -1,16 +1,14 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator
-{
+namespace PxtlCa.XmlCommentMarkDownGenerator {
     /// <summary>
     /// Specifies the manner in which unexpected tags will be handled
     /// </summary>
-    public enum UnexpectedTagActionEnum
-    {
+    public enum UnexpectedTagActionEnum {
         /// <summary>
         /// No unexpected tags are allowed
         /// </summary>

@@ -7,11 +7,9 @@ using Xunit;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;
 
-public class TestMerges
-{
+public class TestMerges {
     [Fact]
-    public void ExecuteDefaultMerge()
-    {
+    public void ExecuteDefaultMerge() {
         var defaultMergeSearchText = "DefaultMergeSearchHeaderText";
         using var tempDir = new TempDirectory();
         var inputDocs = Path.Combine(tempDir.Path, "InputDocs");
@@ -27,8 +25,7 @@ public class TestMerges
         var xmlFileName = Path.Combine(tempDir.Path, "DefaultMerge.xml");
         File.WriteAllText(xmlFileName, Helper.GetRegressionTestXml());
 
-        var task = new GenerateMarkdown
-        {
+        var task = new GenerateMarkdown {
             BuildEngine = buildEngine,
             SourceDocumentDirPath = new TaskItem(inputDocs),
             TargetDocumentDirPath = new TaskItem(outputDocs),
@@ -36,8 +33,7 @@ public class TestMerges
         };
 
         task.Execute();
-        if (null != task.LoggedException)
-        {
+        if (null != task.LoggedException) {
             throw task.LoggedException;
         }
 
@@ -48,8 +44,7 @@ public class TestMerges
     }
 
     [Fact]
-    public void HandleUnexpectedTag()
-    {
+    public void HandleUnexpectedTag() {
         using var tempDir = new TempDirectory();
         var inputDocs = Path.Combine(tempDir.Path, "InputDocs");
         PrepareStandardInputDocsDirectory(inputDocs);
@@ -63,8 +58,7 @@ public class TestMerges
         var alteredPath = Path.Combine(tempDir.Path, "MSBuild_alteredWarning.xml");
         File.WriteAllText(alteredPath, toAlter);
 
-        var task = new GenerateMarkdown
-        {
+        var task = new GenerateMarkdown {
             BuildEngine = buildEngine,
             SourceDocumentDirPath = new TaskItem(inputDocs),
             TargetDocumentDirPath = new TaskItem(outputDocs),
@@ -73,15 +67,13 @@ public class TestMerges
         };
 
         task.Execute();
-        if (null != task.LoggedException)
-        {
+        if (null != task.LoggedException) {
             throw task.LoggedException;
         }
     }
 
     [Fact]
-    public void ExpectedErrorUnexpectedTag()
-    {
+    public void ExpectedErrorUnexpectedTag() {
         using var tempDir = new TempDirectory();
         var inputDocs = Path.Combine(tempDir.Path, "InputDocs");
         PrepareStandardInputDocsDirectory(inputDocs);
@@ -95,8 +87,7 @@ public class TestMerges
         var alteredPath = Path.Combine(tempDir.Path, "MSBuild_alteredError.xml");
         File.WriteAllText(alteredPath, toAlter);
 
-        var task = new GenerateMarkdown
-        {
+        var task = new GenerateMarkdown {
             BuildEngine = buildEngine,
             SourceDocumentDirPath = new TaskItem(inputDocs),
             TargetDocumentDirPath = new TaskItem(outputDocs),
@@ -104,12 +95,10 @@ public class TestMerges
             UnexpectedTagAction = UnexpectedTagActionEnum.Error
         };
 
-        var thrown = Record.Exception(() =>
-        {
+        var thrown = Record.Exception(() => {
             task.Execute();
 
-            if (null != task.LoggedException)
-            {
+            if (null != task.LoggedException) {
                 throw task.LoggedException;
             }
         });
@@ -117,8 +106,7 @@ public class TestMerges
         Assert.IsType<XmlException>(thrown);
     }
 
-    private static void PrepareStandardInputDocsDirectory(string inputDocs)
-    {
+    private static void PrepareStandardInputDocsDirectory(string inputDocs) {
         PrepareInputDocsDirectory(inputDocs, "Notes", @"
 ---
 ---
@@ -126,16 +114,13 @@ public class TestMerges
 ");
     }
 
-    private static void PrepareInputDocsDirectory(string inputDocs, string mdDocFileNameSansExtension, string mdDocFileBody)
-    {
+    private static void PrepareInputDocsDirectory(string inputDocs, string mdDocFileNameSansExtension, string mdDocFileBody) {
         PrepareDirectory(inputDocs);
         File.WriteAllText(Path.Combine(inputDocs, $"{mdDocFileNameSansExtension}.md"), mdDocFileBody.Trim());
     }
 
-    private static void PrepareDirectory(string directoryName)
-    {
-        if (Directory.Exists(directoryName))
-        {
+    private static void PrepareDirectory(string directoryName) {
+        if (Directory.Exists(directoryName)) {
             Directory.Delete(directoryName, true);
         }
         Directory.CreateDirectory(directoryName);
