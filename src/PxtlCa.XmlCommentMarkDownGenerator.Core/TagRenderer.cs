@@ -110,7 +110,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 (x, context) => new[] { x.Nodes().ToMarkDown(context) }
             ),
             ["c"] = new TagRenderer(
-                " `{0}` ",
+                "`{0}`",
                 (x, context) => new[] { x.Nodes().ToMarkDown(context) }
             ),
             ["none"] = new TagRenderer(

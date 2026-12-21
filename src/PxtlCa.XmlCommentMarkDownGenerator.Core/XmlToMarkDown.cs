@@ -17,17 +17,33 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
         }
 
         public static string ToMarkDown(this string s, ConversionContext context) {
-            var xdoc = XDocument.Parse(s);
+            var xdoc = ParsePreservingWhitespace(s);
             return xdoc
                 .ToMarkDown(context)
                 .RemoveRedundantLineBreaks();
         }
 
         public static string ToMarkDown(this Stream s) {
-            var xdoc = XDocument.Load(s);
+            var xdoc = ParsePreservingWhitespace(s);
             return xdoc
                 .ToMarkDown(new ConversionContext { UnexpectedTagAction = UnexpectedTagActionEnum.Error, WarningLogger = new TextWriterWarningLogger(Console.Error) })
                 .RemoveRedundantLineBreaks();
+        }
+
+        /// <summary>
+        /// Parses XML with <see cref="LoadOptions.PreserveWhitespace"/>: whitespace-only text
+        /// nodes are kept so the HTML-style whitespace collapsing in <see cref="ToMarkDown"/>
+        /// runs instead of the parser silently dropping them.
+        /// </summary>
+        public static XDocument ParsePreservingWhitespace(string xml) {
+            return XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
+        }
+
+        /// <summary>
+        /// Stream overload of <see cref="ParsePreservingWhitespace(string)"/>.
+        /// </summary>
+        public static XDocument ParsePreservingWhitespace(Stream xml) {
+            return XDocument.Load(xml, LoadOptions.PreserveWhitespace);
         }
 
         private static Dictionary<string, string> _MemberNamePrefixDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
@@ -96,10 +112,43 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
 
 
             if (node.NodeType == XmlNodeType.Text) {
-                return Regex.Replace(((XText)node).Value.Replace('\n', ' '), @"\s+", " ");
+                //XML/HTML-style whitespace collapsing, done at the XML level (before any
+                //markdown is produced): runs of whitespace collapse to a single space, and
+                //whitespace at block boundaries is dropped. Whitespace between inline
+                //elements is kept as a single space. Markdown whitespace in the output
+                //therefore only ever comes from explicit tags (br, para) and the structural
+                //format strings.
+                var value = ((XText)node).Value;
+                var prev = node.PreviousNode;
+                var next = node.NextNode;
+                var prevAsBlock = prev == null ? IsBlockElement(node.Parent) : IsBlockElement(prev);
+                var nextAsBlock = next == null ? IsBlockElement(node.Parent) : IsBlockElement(next);
+                var collapsed = _WhitespaceRegex.Replace(value, " ");
+                var content = collapsed.Trim();
+                if (content.Length == 0) {
+                    return prevAsBlock || nextAsBlock ? "" : " ";
+                }
+                var keepLeading = !prevAsBlock && collapsed[0] == ' ';
+                var keepTrailing = !nextAsBlock && collapsed[collapsed.Length - 1] == ' ';
+                return (keepLeading ? " " : "") + content + (keepTrailing ? " " : "");
             }
 
             return "";
+        }
+
+        /// <summary>
+        /// Raw element names whose rendering carries its own line structure (block-level in
+        /// HTML terms). Whitespace adjacent to these is dropped; anything else (c, see,
+        /// paramref, typeparamref, br, and unknown tags) is inline and keeps a single space.
+        /// </summary>
+        static readonly HashSet<string> _BlockElementNames = new HashSet<string>(StringComparer.Ordinal) {
+            "doc", "assembly", "members", "member", "name",
+            "summary", "value", "remarks", "example", "para", "code",
+            "exception", "returns", "param", "typeparam", "seealso",
+        };
+
+        static bool IsBlockElement(XNode node) {
+            return node is XElement el && _BlockElementNames.Contains(el.Name.LocalName);
         }
 
         private static readonly Regex _PrefixReplacerRegex = new Regex(@"(^[A-Z]\:)");
@@ -133,6 +182,14 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
             return string.Join("\n", lines.Select(x => new string(x.SkipWhile((y, i) => i < blank).ToArray()))).TrimEnd();
         }
 
+        private static readonly Regex _WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Collapses runs of redundant blank lines produced by adjacent block format strings
+        /// (e.g. summary's trailing newline run into remarks' leading one) to a single blank
+        /// line. Safe for br ("  \n") and para ("\n\n") output: it only touches runs of three
+        /// or more newlines.
+        /// </summary>
         static string RemoveRedundantLineBreaks(this string s) {
             return Regex.Replace(s, @"\n\n\n+", "\n\n");
         }
