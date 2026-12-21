@@ -7,5 +7,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/PxtlCa.XmlCommentMarkDownGenerator.Tests/PxtlCa.XmlCommentMarkDownGenerator.Tests.csproj" />
     <Project Path="tests/PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests/PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests.csproj" />
+    <Project Path="tests/PxtlCa.XmlCommentMarkDownGenerator.Cli.Tests/PxtlCa.XmlCommentMarkDownGenerator.Cli.Tests.csproj" />
   </Folder>
 </Solution>
