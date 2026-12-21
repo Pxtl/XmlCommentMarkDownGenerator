@@ -38,9 +38,40 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         public ITaskItem SourceDocumentDirPath { get; set; }
 
         /// <summary>
-        /// Defaults to Error. Event to execute when an unexpected tag is found. 
+        /// Action to take when an unexpected tag is found.  One of
+        /// <c>Accept</c>, <c>Warn</c>, or <c>Error</c> (case-insensitive).
+        /// Defaults to <c>Error</c>.
         /// </summary>
-        public UnexpectedTagActionEnum UnexpectedTagAction { get; set; } = UnexpectedTagActionEnum.Error;
+        /// <remarks>
+        /// Typed as a string rather than <see cref="UnexpectedTagActionEnum"/>
+        /// because MSBuild resolves task parameter types via the host process;
+        /// an enum defined in the task assembly cannot be resolved when the
+        /// task assembly is loaded in its own assembly load context, which
+        /// crashes MSBuild with a NullReferenceException.
+        /// </remarks>
+        /// <exception cref="ArgumentException">
+        /// <paramref name="value"/> is not null, empty, or the name of a valid
+        /// <see cref="UnexpectedTagActionEnum"/> member.
+        /// </exception>
+        public string UnexpectedTagAction {
+            get => _unexpectedTagAction.ToString();
+            set {
+                if (string.IsNullOrWhiteSpace(value)) {
+                    _unexpectedTagAction = UnexpectedTagActionEnum.Error;
+                    return;
+                }
+
+                if (!Enum.TryParse<UnexpectedTagActionEnum>(value, true, out var parsed)) {
+                    throw new ArgumentException(
+                        $"'{value}' is not a valid value for {nameof(UnexpectedTagAction)}; must be one of 'Error', 'Warn', or 'Accept' (case-insensitive).",
+                        nameof(UnexpectedTagAction));
+                }
+
+                _unexpectedTagAction = parsed;
+            }
+        }
+
+        private UnexpectedTagActionEnum _unexpectedTagAction = UnexpectedTagActionEnum.Error;
 
         /// <summary>
         /// Runs the task as configured
@@ -177,9 +208,9 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         }
 
         private static readonly Regex EmptyFrontMatterRegex
-            = new Regex(@"---\s+");
+            = new Regex(@"^---\s*$");
         private YamlOptions ReadOptionsFromString(string frontMatter) {
-            //HACK: Yaml deserializer continues a simple ---\r\n\ to *not* be a valid YAML doc.
+            //HACK: Yaml deserializer considers a simple ---\r\n\ to *not* be a valid YAML doc.
             //we want to consider that a valid YAML doc.
             if (EmptyFrontMatterRegex.IsMatch(frontMatter)) {
                 return new YamlOptions();
@@ -215,7 +246,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
                         foreach (var inputXml in input.InputXml) {
                             var context = new ConversionContext() {
                                 AssemblyName = Path.GetFileNameWithoutExtension(inputXml.ItemSpec),
-                                UnexpectedTagAction = UnexpectedTagAction,
+                                UnexpectedTagAction = _unexpectedTagAction,
                                 WarningLogger = new BuildMessageWarningLogger(Log)
                             };
 

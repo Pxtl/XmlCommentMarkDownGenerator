@@ -4,7 +4,13 @@
     TaskName="GenerateMarkdown"
     AssemblyFile="$(MSBuildThisFileDirectory)..\tools\PxtlCa.XmlCommentMarkDownGenerator.MSBuild.dll" />
 
-  <Target Name="AfterBuild">
+  <!--
+    Runs after every Build target execution.  Named uniquely (not "AfterBuild")
+    because the .NET SDK reserves the name "AfterBuild" (Microsoft.Common.CurrentVersion.targets)
+    and a same-named target here is either shadowed by the SDK's empty hook or
+    shadows it inconsistently depending on evaluation context.
+  -->
+  <Target Name="PxtlCaXmlCommentMarkDownGeneratorAfterBuild" AfterTargets="Build">
     <PropertyGroup>
       <XCMGXmlFile>$(MSBuildProjectDirectory)\$(OutputPath)$(AssemblyName).xml</XCMGXmlFile>
     </PropertyGroup>

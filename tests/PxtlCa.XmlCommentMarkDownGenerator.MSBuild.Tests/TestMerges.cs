@@ -63,7 +63,7 @@ public class TestMerges {
             SourceDocumentDirPath = new TaskItem(inputDocs),
             TargetDocumentDirPath = new TaskItem(outputDocs),
             InputXml = new ITaskItem[] { new TaskItem(alteredPath) },
-            UnexpectedTagAction = UnexpectedTagActionEnum.Accept
+            UnexpectedTagAction = nameof(UnexpectedTagActionEnum.Accept)
         };
 
         task.Execute();
@@ -92,7 +92,7 @@ public class TestMerges {
             SourceDocumentDirPath = new TaskItem(inputDocs),
             TargetDocumentDirPath = new TaskItem(outputDocs),
             InputXml = new ITaskItem[] { new TaskItem(alteredPath) },
-            UnexpectedTagAction = UnexpectedTagActionEnum.Error
+            UnexpectedTagAction = nameof(UnexpectedTagActionEnum.Error)
         };
 
         var thrown = Record.Exception(() => {
@@ -104,6 +104,16 @@ public class TestMerges {
         });
 
         Assert.IsType<XmlException>(thrown);
+    }
+
+    [Fact]
+    public void UnexpectedTagActionSetter_InvalidValue_Throws() {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new GenerateMarkdown {
+                UnexpectedTagAction = "bogus"
+            });
+
+        Assert.Equal(nameof(GenerateMarkdown.UnexpectedTagAction), exception.ParamName);
     }
 
     private static void PrepareStandardInputDocsDirectory(string inputDocs) {
