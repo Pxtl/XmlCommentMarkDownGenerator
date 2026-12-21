@@ -139,4 +139,16 @@ public class TagRendererTests {
     public void None_RendersEmpty() {
         Assert.Equal("", Md("<none>anything</none>"));
     }
+
+    [Fact]
+    public void Br_RendersLineBreak() {
+        var result = Md("<summary>First line<br/>Second line</summary>");
+        Assert.Contains("First line\nSecond line", result);
+    }
+
+    [Fact]
+    public void SeeAlso_RendersHeadingWithCref() {
+        var result = Md("<seealso cref='T:TestAssembly.Foo'/>");
+        Assert.Contains("##### See also: T:TestAssembly.Foo", result);
+    }
 }
