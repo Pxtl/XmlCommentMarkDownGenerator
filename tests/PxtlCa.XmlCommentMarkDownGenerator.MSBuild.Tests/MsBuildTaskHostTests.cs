@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib;
 using Xunit;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;
