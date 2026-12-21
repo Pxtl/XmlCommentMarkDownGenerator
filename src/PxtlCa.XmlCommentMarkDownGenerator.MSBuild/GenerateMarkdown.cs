@@ -48,11 +48,30 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         /// an enum defined in the task assembly cannot be resolved when the
         /// task assembly is loaded in its own assembly load context, which
         /// crashes MSBuild with a NullReferenceException.
-        /// The parsed value is held in <see cref="_unexpectedTagAction"/>.
         /// </remarks>
-        public string UnexpectedTagAction { get; set; }
+        /// <exception cref="ArgumentException">
+        /// <paramref name="value"/> is not null, empty, or the name of a valid
+        /// <see cref="UnexpectedTagActionEnum"/> member.
+        /// </exception>
+        public string UnexpectedTagAction {
+            get => _unexpectedTagAction.ToString();
+            set {
+                if (string.IsNullOrWhiteSpace(value)) {
+                    _unexpectedTagAction = UnexpectedTagActionEnum.Error;
+                    return;
+                }
 
-        private UnexpectedTagActionEnum _unexpectedTagAction;
+                if (!Enum.TryParse<UnexpectedTagActionEnum>(value, true, out var parsed)) {
+                    throw new ArgumentException(
+                        $"'{value}' is not a valid value for {nameof(UnexpectedTagAction)}; must be one of 'Error', 'Warn', or 'Accept' (case-insensitive).",
+                        nameof(UnexpectedTagAction));
+                }
+
+                _unexpectedTagAction = parsed;
+            }
+        }
+
+        private UnexpectedTagActionEnum _unexpectedTagAction = UnexpectedTagActionEnum.Error;
 
         /// <summary>
         /// Runs the task as configured
@@ -62,14 +81,6 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
             if (InputXml.Length == 0) {
                 Log.LogError($"{nameof(InputXml)} cannot be empty.");
                 return false;
-            }
-
-            _unexpectedTagAction = UnexpectedTagActionEnum.Error;
-            if (!string.IsNullOrWhiteSpace(UnexpectedTagAction)) {
-                if (!Enum.TryParse<UnexpectedTagActionEnum>(UnexpectedTagAction, true, out _unexpectedTagAction)) {
-                    Log.LogError($"{nameof(UnexpectedTagAction)} must be one of 'Error', 'Warn', or 'Accept' (case-insensitive), got '{UnexpectedTagAction}'.");
-                    return false;
-                }
             }
 
             if (File.Exists(TargetDocumentDirPath.ItemSpec)) {

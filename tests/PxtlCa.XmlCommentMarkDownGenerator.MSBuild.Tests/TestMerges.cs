@@ -107,31 +107,13 @@ public class TestMerges {
     }
 
     [Fact]
-    public void ExecuteInvalidUnexpectedTagAction_LogsError() {
-        using var tempDir = new TempDirectory();
-        var inputDocs = Path.Combine(tempDir.Path, "InputDocs");
-        PrepareDirectory(inputDocs);
-        var outputDocs = Path.Combine(tempDir.Path, "OutputDocs");
-        PrepareDirectory(outputDocs);
-        var buildEngine = new TestBuildEngine();
+    public void UnexpectedTagActionSetter_InvalidValue_Throws() {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            new GenerateMarkdown {
+                UnexpectedTagAction = "bogus"
+            });
 
-        var xmlFileName = Path.Combine(tempDir.Path, "DefaultMerge.xml");
-        File.WriteAllText(xmlFileName, Helper.GetRegressionTestXml());
-
-        var task = new GenerateMarkdown {
-            BuildEngine = buildEngine,
-            SourceDocumentDirPath = new TaskItem(inputDocs),
-            TargetDocumentDirPath = new TaskItem(outputDocs),
-            InputXml = new ITaskItem[] { new TaskItem(xmlFileName) },
-            UnexpectedTagAction = "bogus"
-        };
-
-        var succeeded = task.Execute();
-
-        Assert.False(succeeded);
-        Assert.Contains(
-            buildEngine.Errors.Select(e => e.Message),
-            e => e.Contains(nameof(GenerateMarkdown.UnexpectedTagAction)));
+        Assert.Equal(nameof(GenerateMarkdown.UnexpectedTagAction), exception.ParamName);
     }
 
     private static void PrepareStandardInputDocsDirectory(string inputDocs) {
