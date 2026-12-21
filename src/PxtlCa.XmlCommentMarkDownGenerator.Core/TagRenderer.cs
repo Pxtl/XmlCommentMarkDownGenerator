@@ -26,7 +26,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 }
             ),
             ["br"] = new TagRenderer(
-                "\n",
+                "  \n",
                 (x, context) => new string[0]
             ),
             ["seealso"] = new TagRenderer(

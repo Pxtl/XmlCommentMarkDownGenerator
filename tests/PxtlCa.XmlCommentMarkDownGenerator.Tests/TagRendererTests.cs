@@ -142,8 +142,9 @@ public class TagRendererTests {
 
     [Fact]
     public void Br_RendersLineBreak() {
+        //Markdown hard break: two trailing spaces + newline.
         var result = Md("<summary>First line<br/>Second line</summary>");
-        Assert.Contains("First line\nSecond line", result);
+        Assert.Contains("First line  \nSecond line", result);
     }
 
     [Fact]
