@@ -252,8 +252,8 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
 
                             using (var sr = new StreamReader(inputXml.ItemSpec)) {
                                 var xml = sr.ReadToEnd();
-                                var doc = XDocument.Parse(xml);
-                                var md = doc.Root.ToMarkDown(context).CollapseWhitespace();
+                                var doc = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
+                                var md = doc.Root.ToMarkDown(context);
                                 sw.WriteLine(md);
                             }
                         }

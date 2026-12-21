@@ -60,9 +60,10 @@ public class TagRendererTests {
 
     [Fact]
     public void Summary_UnsupportedInlineTag_AcceptDropsText() {
-        // <b> is not a recognized XML-doc tag; under Accept its text is dropped.
+        // <b> is not a recognized XML-doc tag; under Accept it renders empty but is treated
+        // as inline, so the surrounding single spaces survive (master behavior: "A  statement.").
         var result = Md("<summary>A <b>bold</b> statement.</summary>");
-        Assert.Contains("A statement.", result);
+        Assert.Contains("A  statement.", result);
     }
 
     [Fact]
@@ -149,6 +150,18 @@ public class TagRendererTests {
     public void Text_CollapsesWhitespaceAtElementBoundaries() {
         var result = Md("<summary>A <c>c</c> B</summary>");
         Assert.Contains("A `c` B", result);
+    }
+
+    [Fact]
+    public void Text_KeepsSingleSpaceBetweenInlineElements() {
+        var result = Md("<summary><c>a</c> <c>b</c></summary>");
+        Assert.StartsWith("`a` `b`\n\n", result);
+    }
+
+    [Fact]
+    public void Text_DropsWhitespaceOnlyContentAtBlockEdge() {
+        var result = Md("<summary>  \n  <c>x</c>  </summary>");
+        Assert.StartsWith("`x`\n\n", result);
     }
 
     [Fact]

@@ -39,9 +39,9 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 : new StreamWriter(options.OutputFile)
                 ) {
                 var xml = inReader.ReadToEnd();
-                var doc = XDocument.Parse(xml);
+                var doc = XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
                 var context = new ConversionContext() { UnexpectedTagAction = options.UnexpectedTagAction, WarningLogger = new TextWriterWarningLogger(Console.Error) };
-                var md = doc.Root.ToMarkDown(context).CollapseWhitespace();
+                var md = doc.Root.ToMarkDown(context);
                 outWriter.Write(md);
                 outWriter.Close();
             }
