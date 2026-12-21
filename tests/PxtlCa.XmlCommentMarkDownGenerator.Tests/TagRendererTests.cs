@@ -165,6 +165,15 @@ public class TagRendererTests {
     }
 
     [Fact]
+    public void Para_TrailingNewlinesCollapseToSingleBlankLine() {
+        //para's trailing \n\n + summary's trailing \n\n would be four newlines
+        //without RemoveRedundantLineBreaks (a format-string artifact XML-level
+        //collapsing cannot see).
+        var result = Md("<summary>First<para>Second</para></summary>");
+        Assert.Equal("FirstSecond\n\n", result);
+    }
+
+    [Fact]
     public void CodeBlock_PreservesInteriorWhitespace() {
         var result = Md("<code lang='cs'>  int x = 1;\n  int y = 2;\n</code>");
         Assert.Contains("  int x = 1;", result);

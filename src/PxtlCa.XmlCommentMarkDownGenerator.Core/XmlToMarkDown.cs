@@ -17,19 +17,33 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
         }
 
         public static string ToMarkDown(this string s, ConversionContext context) {
-            //PreserveWhitespace keeps whitespace-only text nodes so whitespace collapsing is
-            //done explicitly (HTML-style) in ToMarkDown below instead of silently by the parser.
-            var xdoc = XDocument.Parse(s, LoadOptions.PreserveWhitespace);
+            var xdoc = ParsePreservingWhitespace(s);
             return xdoc
                 .ToMarkDown(context)
                 .RemoveRedundantLineBreaks();
         }
 
         public static string ToMarkDown(this Stream s) {
-            var xdoc = XDocument.Load(s, LoadOptions.PreserveWhitespace);
+            var xdoc = ParsePreservingWhitespace(s);
             return xdoc
                 .ToMarkDown(new ConversionContext { UnexpectedTagAction = UnexpectedTagActionEnum.Error, WarningLogger = new TextWriterWarningLogger(Console.Error) })
                 .RemoveRedundantLineBreaks();
+        }
+
+        /// <summary>
+        /// Parses XML with <see cref="LoadOptions.PreserveWhitespace"/>: whitespace-only text
+        /// nodes are kept so the HTML-style whitespace collapsing in <see cref="ToMarkDown"/>
+        /// runs instead of the parser silently dropping them.
+        /// </summary>
+        public static XDocument ParsePreservingWhitespace(string xml) {
+            return XDocument.Parse(xml, LoadOptions.PreserveWhitespace);
+        }
+
+        /// <summary>
+        /// Stream overload of <see cref="ParsePreservingWhitespace(string)"/>.
+        /// </summary>
+        public static XDocument ParsePreservingWhitespace(Stream xml) {
+            return XDocument.Load(xml, LoadOptions.PreserveWhitespace);
         }
 
         private static Dictionary<string, string> _MemberNamePrefixDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
@@ -107,15 +121,15 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 var value = ((XText)node).Value;
                 var prev = node.PreviousNode;
                 var next = node.NextNode;
-                var leftBlock = prev == null ? IsBlockElement(node.Parent) : IsBlockElement(prev);
-                var rightBlock = next == null ? IsBlockElement(node.Parent) : IsBlockElement(next);
+                var prevAsBlock = prev == null ? IsBlockElement(node.Parent) : IsBlockElement(prev);
+                var nextAsBlock = next == null ? IsBlockElement(node.Parent) : IsBlockElement(next);
                 var collapsed = _WhitespaceRegex.Replace(value, " ");
                 var content = collapsed.Trim();
                 if (content.Length == 0) {
-                    return leftBlock || rightBlock ? "" : " ";
+                    return prevAsBlock || nextAsBlock ? "" : " ";
                 }
-                var keepLeading = !leftBlock && collapsed[0] == ' ';
-                var keepTrailing = !rightBlock && collapsed[collapsed.Length - 1] == ' ';
+                var keepLeading = !prevAsBlock && collapsed[0] == ' ';
+                var keepTrailing = !nextAsBlock && collapsed[collapsed.Length - 1] == ' ';
                 return (keepLeading ? " " : "") + content + (keepTrailing ? " " : "");
             }
 
@@ -168,7 +182,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
             return string.Join("\n", lines.Select(x => new string(x.SkipWhile((y, i) => i < blank).ToArray()))).TrimEnd();
         }
 
-        static readonly Regex _WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
+        private static readonly Regex _WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
 
         /// <summary>
         /// Collapses runs of redundant blank lines produced by adjacent block format strings
