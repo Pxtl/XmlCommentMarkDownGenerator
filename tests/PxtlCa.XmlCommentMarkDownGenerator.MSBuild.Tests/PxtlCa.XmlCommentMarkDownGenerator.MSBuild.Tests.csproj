@@ -24,6 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PxtlCa.XmlCommentMarkDownGenerator.MSBuild\PxtlCa.XmlCommentMarkDownGenerator.MSBuild.csproj" />
     <ProjectReference Include="..\PxtlCa.XmlCommentMarkDownGenerator.Tests\PxtlCa.XmlCommentMarkDownGenerator.Tests.csproj" />
+    <ProjectReference Include="..\PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib\PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib.csproj" />
   </ItemGroup>
 
 </Project>

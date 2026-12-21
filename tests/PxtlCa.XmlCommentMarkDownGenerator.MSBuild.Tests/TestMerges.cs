@@ -2,6 +2,7 @@ using System.Xml;
 using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 using PxtlCa.XmlCommentMarkDownGenerator;
+using PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib;
 using PxtlCa.XmlCommentMarkDownGenerator.Tests.Util;
 using Xunit;
 
