@@ -1,0 +1,49 @@
+name: publish
+
+# Tag-driven publishing: push a tag `v<Version>` (where <Version> matches
+# version.props) to master and both public packages are pushed to nuget.org.
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0'
+
+      - name: Verify tag matches version.props
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' version.props | tr -d '[:space:]')"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag v${tag} does not match version.props Version ${version}. Bump version.props, merge, then re-tag."
+            exit 1
+          fi
+
+      - name: Build
+        run: dotnet build
+
+      - name: Test
+        run: dotnet test
+
+      - name: Pack
+        run: |
+          dotnet pack src/PxtlCa.XmlCommentMarkDownGenerator.MSBuild/PxtlCa.XmlCommentMarkDownGenerator.MSBuild.csproj -c Release -o artifacts
+          dotnet pack src/PxtlCa.XmlCommentMarkDownGenerator.Cli/PxtlCa.XmlCommentMarkDownGenerator.Cli.csproj -c Release -o artifacts
+
+      - name: Smoke test xmldocdowner tool
+        run: |
+          dotnet tool install xmldocdowner --tool-path ./.tools --add-source ./artifacts
+          ./.tools/xmldocdowner --help
+
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push ./artifacts/*.nupkg --source nuget.org

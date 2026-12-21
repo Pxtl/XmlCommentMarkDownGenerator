@@ -24,7 +24,9 @@ Usage: PxtlCa.XmlCommentMarkDownGenerator -i InputFileName.xml -o OutputFileName
   --help              Display this help screen.
 ```
 
-Execute `PxtlCa.XmlCommentMarkDownGenerator.exe --help` for usage if the above is out-of-date.
+The command line tool is published as the `xmldocdowner` dotnet tool
+(`dotnet tool install --global xmldocdowner`).  Execute
+`xmldocdowner --help` for usage if the above is out-of-date.
 
 ## Nuget Package/MsBuild Target
 
