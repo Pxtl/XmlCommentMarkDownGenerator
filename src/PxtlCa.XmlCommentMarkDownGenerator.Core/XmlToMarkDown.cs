@@ -20,14 +20,14 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
             var xdoc = XDocument.Parse(s);
             return xdoc
                 .ToMarkDown(context)
-                .RemoveRedundantLineBreaks();
+                .CollapseWhitespace();
         }
 
         public static string ToMarkDown(this Stream s) {
             var xdoc = XDocument.Load(s);
             return xdoc
                 .ToMarkDown(new ConversionContext { UnexpectedTagAction = UnexpectedTagActionEnum.Error, WarningLogger = new TextWriterWarningLogger(Console.Error) })
-                .RemoveRedundantLineBreaks();
+                .CollapseWhitespace();
         }
 
         private static Dictionary<string, string> _MemberNamePrefixDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
@@ -132,6 +132,22 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
             var blank = lines[0].TakeWhile(x => x == ' ').Count() - 4;
             return string.Join("\n", lines.Select(x => new string(x.SkipWhile((y, i) => i < blank).ToArray()))).TrimEnd();
         }
+
+        /// <summary>
+        /// Final pass over generated markdown: collapses whitespace the way XML/HTML does —
+        /// each line's runs of whitespace become a single space and lines are trimmed — except
+        /// inside fenced code blocks, where raw whitespace is preserved. Also collapses
+        /// redundant blank lines.
+        /// </summary>
+        public static string CollapseWhitespace(this string markdown) {
+            var parts = Regex.Split(markdown, "```");
+            for (var i = 0; i < parts.Length; i += 2) {
+                parts[i] = string.Join("\n", parts[i].Split('\n').Select(l => _WhitespaceRegex.Replace(l, " ").Trim()));
+            }
+            return string.Join("```", parts).RemoveRedundantLineBreaks();
+        }
+
+        static readonly Regex _WhitespaceRegex = new(@"\s+", RegexOptions.Compiled);
 
         static string RemoveRedundantLineBreaks(this string s) {
             return Regex.Replace(s, @"\n\n\n+", "\n\n");

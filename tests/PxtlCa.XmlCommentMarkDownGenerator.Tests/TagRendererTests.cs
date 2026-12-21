@@ -1,5 +1,4 @@
 using PxtlCa.XmlCommentMarkDownGenerator.Tests.Util;
-using System.Xml.Linq;
 using Xunit;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.Tests;
@@ -14,7 +13,7 @@ public class TagRendererTests {
     }
 
     static string Md(string xml) {
-        return XElement.Parse(xml).ToMarkDown(Context());
+        return xml.ToMarkDown(Context());
     }
 
     [Fact]
@@ -56,14 +55,14 @@ public class TagRendererTests {
     [Fact]
     public void Summary_RendersNestedInlineCodeText() {
         var result = Md("<summary>A <c>code</c> statement.</summary>");
-        Assert.Contains("A  `code`  statement.", result);
+        Assert.Contains("A `code` statement.", result);
     }
 
     [Fact]
     public void Summary_UnsupportedInlineTag_AcceptDropsText() {
         // <b> is not a recognized XML-doc tag; under Accept its text is dropped.
         var result = Md("<summary>A <b>bold</b> statement.</summary>");
-        Assert.Contains("A  statement.", result);
+        Assert.Contains("A statement.", result);
     }
 
     [Fact]
@@ -138,5 +137,23 @@ public class TagRendererTests {
     [Fact]
     public void None_RendersEmpty() {
         Assert.Equal("", Md("<none>anything</none>"));
+    }
+
+    [Fact]
+    public void Summary_TrimsLeadingAndTrailingWhitespace() {
+        var result = Md("<summary>\n    Indented text.\n</summary>");
+        Assert.StartsWith("Indented text.\n\n", result);
+    }
+
+    [Fact]
+    public void Text_CollapsesWhitespaceAtElementBoundaries() {
+        var result = Md("<summary>A <c>c</c> B</summary>");
+        Assert.Contains("A `c` B", result);
+    }
+
+    [Fact]
+    public void CodeBlock_PreservesInteriorWhitespace() {
+        var result = Md("<code lang='cs'>  int x = 1;\n  int y = 2;\n</code>");
+        Assert.Contains("  int x = 1;", result);
     }
 }
