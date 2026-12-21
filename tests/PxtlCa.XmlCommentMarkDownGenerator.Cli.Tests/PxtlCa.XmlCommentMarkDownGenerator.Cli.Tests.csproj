@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PxtlCa.XmlCommentMarkDownGenerator.Cli\PxtlCa.XmlCommentMarkDownGenerator.Cli.csproj" />
+    <ProjectReference Include="..\PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib\PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib.csproj" />
   </ItemGroup>
 
 </Project>

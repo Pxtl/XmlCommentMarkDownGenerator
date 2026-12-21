@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Linq;
 using System.Xml.Linq;
+using PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib;
 using Xunit;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;
