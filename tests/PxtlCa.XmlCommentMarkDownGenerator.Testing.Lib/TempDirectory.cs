@@ -1,6 +1,6 @@
-namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;
+namespace PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib;
 
-internal sealed class TempDirectory : IDisposable {
+public sealed class TempDirectory : IDisposable {
     public TempDirectory() {
         Path = Directory.CreateTempSubdirectory("XCMG").FullName;
     }
