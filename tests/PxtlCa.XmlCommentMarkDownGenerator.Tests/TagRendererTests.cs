@@ -178,4 +178,17 @@ public class TagRendererTests {
         var result = Md("<code lang='cs'>  int x = 1;\n  int y = 2;\n</code>");
         Assert.Contains("  int x = 1;", result);
     }
+
+    [Fact]
+    public void Br_RendersLineBreak() {
+        //Markdown hard break: two trailing spaces + newline.
+        var result = Md("<summary>First line<br/>Second line</summary>");
+        Assert.Contains("First line  \nSecond line", result);
+    }
+
+    [Fact]
+    public void SeeAlso_RendersHeadingWithCref() {
+        var result = Md("<seealso cref='T:TestAssembly.Foo'/>");
+        Assert.Contains("##### See also: T:TestAssembly.Foo", result);
+    }
 }
