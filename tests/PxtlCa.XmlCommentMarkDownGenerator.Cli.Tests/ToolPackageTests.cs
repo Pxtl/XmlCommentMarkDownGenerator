@@ -44,8 +44,8 @@ public class ToolPackageTests {
         var settings = XDocument.Parse(ReadEntry(zip, "tools/net10.0/any/DotnetToolSettings.xml"));
         var command = settings.Descendants().Single(e => e.Name.LocalName == "Command");
         Assert.Equal("xmldocdowner", (string)command.Attribute("Name"));
-        Assert.Equal("PxtlCa.XmlCommentMarkDownGenerator.Cli.dll", (string)command.Attribute("EntryPoint"));
-        Assert.Contains("tools/net10.0/any/PxtlCa.XmlCommentMarkDownGenerator.Cli.dll", entries);
+        Assert.Equal("xmldocdowner.dll", (string)command.Attribute("EntryPoint"));
+        Assert.Contains("tools/net10.0/any/xmldocdowner.dll", entries);
     }
 
     static string ReadEntry(ZipArchive zip, string name) {

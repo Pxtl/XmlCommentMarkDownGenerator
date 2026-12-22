@@ -1,17 +1,23 @@
-# XmlCommentMarkDownGenerator
+# XmldocDowner
 
 Generates Markdown from VS XML documentation file.  Forked from
 https://gist.github.com/lontivero/593fc51f1208555112e0 
 
-XmlCommentMarkDownGenerator is available as both a command-line tool and as an
-MSBuild target. There is not currently feature-parity between these two modes.  
+`xmldocdowner` is available as both a command-line tool and as an MSBuild target
+(Sometimes as PxtlCa.XmlCommentMarkDownGenerator, which was too long and
+CamelCased so it has been renamed to `xmldocdowner`, but the old namespaces and
+class names are still used for backwards compatibility.
+
+There is not currently feature-parity between the build-target mode and the
+command-line mode.
+
 Features involving merging a MarkDown document into the generated file are
-currently target-only.
+currently build-target-only.
 
 ## Command Line Tool
 
 ```
-Usage: PxtlCa.XmlCommentMarkDownGenerator -i InputFileName.xml -o OutputFileName.md
+Usage: xmldocdowner -i InputFileName.xml -o OutputFileName.md
 
   -i, --inputfile     Input xml file to read.
 
@@ -44,7 +50,7 @@ You must have XML documentation output enabled for your project in both debug
 and release configurations or it will warn that it can't find the file.
 
 In the basic case, this is all you need.  However, if you need to merge with
-other markdown documents, XmlCommentMarkDownGenerator has additional features.
+other markdown documents, `xmldocdowner` has additional features.
 
 ### Working Files and Directories
 
@@ -66,9 +72,8 @@ Assuming your project follows this layout
 	- myApplication.sln
 	- readme.md
 
-Given this typical layout, if we apply XmlCommentMarkDownGenerator to
-myApplication.Lib, the program will search for .md files in myApplication.Lib's
-folder.
+Given this typical layout, if we apply `xmldocdowner` to myApplication.Lib, the
+program will search for .md files in myApplication.Lib's folder.
 
 The .md file will be considered an eligible markdown header if it matches one of
 the following criteria:

@@ -76,7 +76,7 @@ public class CliProcessTests {
     }
 
     static (int ExitCode, string StdOut, string StdErr) RunCli(string workingDir, string[] args, string stdin) {
-        var cliDll = Path.Combine(AppContext.BaseDirectory, "PxtlCa.XmlCommentMarkDownGenerator.Cli.dll");
+        var cliDll = Path.Combine(AppContext.BaseDirectory, "xmldocdowner.dll");
         Assert.True(File.Exists(cliDll), $"CLI assembly not found at {cliDll}");
         var startInfo = new ProcessStartInfo("dotnet") {
             WorkingDirectory = workingDir,
