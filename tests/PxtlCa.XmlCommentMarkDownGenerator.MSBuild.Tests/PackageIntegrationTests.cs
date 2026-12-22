@@ -31,7 +31,7 @@ public class PackageIntegrationTests {
         Assert.True(packCode == 0, $"dotnet pack failed ({packCode}):\n{packOutput}");
 
         var nupkg = Directory.GetFiles(feedDir, "*.nupkg").Single();
-        var version = GetPackageVersion(Path.Combine(repoRoot, MsBuildProjectRelPath));
+        var version = VersionProps.ReadVersion(repoRoot);
 
         File.WriteAllText(Path.Combine(consumerDir, "NuGet.config"), $@"<?xml version=""1.0"" encoding=""utf-8""?>
 <configuration>
@@ -126,12 +126,6 @@ public class Class1 {
         return dir.FullName;
     }
 
-    static string GetPackageVersion(string csprojPath) {
-        var doc = XDocument.Load(csprojPath);
-        var version = doc.Descendants().FirstOrDefault(e => e.Name.LocalName == "PackageVersion")?.Value;
-        Assert.False(string.IsNullOrWhiteSpace(version), $"PackageVersion not found in {csprojPath}");
-        return version;
-    }
 
     static (int ExitCode, string Output) RunDotnet(string workingDir, string args, IDictionary<string, string> env = null) {
         var startInfo = new ProcessStartInfo("dotnet", args) {

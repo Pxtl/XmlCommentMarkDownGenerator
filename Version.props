@@ -1,0 +1,16 @@
+<!--
+  Single source of truth for the version of the public packages
+  (PxtlCa.XmlCommentMarkDownGenerator and xmldocdowner).
+
+  Publishing is tag-driven: push a git tag `v<Version>` to master and
+  .github/workflows/publish.yml publishes both packages at that version.
+  The workflow fails if the tag and <Version> disagree, so bump <Version>
+  first (commit + merge), then tag.
+
+  Semver applies; the API is still unstable, so the version is 0.x.
+-->
+<Project>
+  <PropertyGroup>
+    <Version>0.4.0</Version>
+  </PropertyGroup>
+</Project>
