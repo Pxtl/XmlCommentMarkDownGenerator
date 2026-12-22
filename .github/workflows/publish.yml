@@ -1,7 +1,7 @@
 name: publish
 
 # Tag-driven publishing: push a tag `v<Version>` (where <Version> matches
-# version.props) to master and both public packages are pushed to nuget.org.
+# Version.props) to master and both public packages are pushed to nuget.org.
 on:
   push:
     tags:
@@ -17,12 +17,12 @@ jobs:
         with:
           dotnet-version: '10.0'
 
-      - name: Verify tag matches version.props
+      - name: Verify tag matches Version.props
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          version="$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' version.props | tr -d '[:space:]')"
+          version="$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' Version.props | tr -d '[:space:]')"
           if [ "$tag" != "$version" ]; then
-            echo "::error::Tag v${tag} does not match version.props Version ${version}. Bump version.props, merge, then re-tag."
+            echo "::error::Tag v${tag} does not match Version.props Version ${version}. Bump Version.props, merge, then re-tag."
             exit 1
           fi
 
