@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <Import Project="..\..\Standard.props" />
+  <Import Project="../../Standard.props" />
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>

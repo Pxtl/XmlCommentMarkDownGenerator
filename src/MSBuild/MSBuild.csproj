@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <Import Project="..\..\Standard.props" />
-  <Import Project="..\..\Version.props" />
+  <Import Project="../../Standard.props" />
+  <Import Project="../../Version.props" />
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
