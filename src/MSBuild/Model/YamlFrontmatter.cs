@@ -7,13 +7,14 @@ using YamlDotNet.Serialization;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Model {
     /// <summary>
-    /// The options to be deserialized from the front matter found.
+    /// The options to be deserialized from the front matter found at the start
+    /// of an md merge doc.
     /// </summary>
-    public class YamlOptions {
-        [YamlMember(Alias = nameof(UnexpectedTagAction), ApplyNamingConventions = false)]
+    public class YamlFrontmatter {
+        [YamlMember(Alias = nameof(UnexpectedTagAction), ApplyNamingConventions = true)]
         public string UnexpectedTagAction { get; set; }
 
-        [YamlMember(Alias = nameof(MergeSequence), ApplyNamingConventions = false)]
+        [YamlMember(Alias = nameof(MergeSequence), ApplyNamingConventions = true)]
         public int MergeSequence { get; set; }
 
         //[YamlMember(Alias = nameof(AssemblyNames), ApplyNamingConventions = false)]
@@ -33,7 +34,12 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Model {
 
         //[YamlMember(Alias = "Namespaces", ApplyNamingConventions = false)]
         //public string Namespaces { get; set; }
-        [YamlMember(Alias = nameof(OutputFile), ApplyNamingConventions = false)]
-        public string OutputFile { get; set; }
+
+        /// <summary>
+        /// Path relative to output dir to place the file that was constructed
+        /// from this base doc.
+        /// </summary>
+        [YamlMember(Alias = nameof(OutputFilePath), ApplyNamingConventions = true)]
+        public string OutputFilePath { get; set; }
     }
 }

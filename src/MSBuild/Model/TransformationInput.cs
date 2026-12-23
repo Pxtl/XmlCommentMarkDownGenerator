@@ -13,16 +13,16 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Model {
 
         public string RelativeOutputPath {
             get {
-                return this.SourceDocument.Options?.OutputFile
+                return this.SourceDocument.Frontmatter?.OutputFilePath
                     ?? $"{Path.GetFileNameWithoutExtension(this.SourceDocument.FileName)}.md";
             }
         }
 
         public string MergeSequence {
             get {
-                return (this.SourceDocument.Options == null)
+                return (this.SourceDocument.Frontmatter == null)
                     ? Path.GetFileName(this.RelativeOutputPath)
-                    : Convert.ToString(SourceDocument.Options.MergeSequence);
+                    : Convert.ToString(SourceDocument.Frontmatter.MergeSequence);
             }
         }
 

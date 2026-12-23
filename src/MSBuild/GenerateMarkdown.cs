@@ -18,7 +18,8 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
     /// </summary>
     public class GenerateMarkdown : Task {
         /// <summary>
-        /// The file(s) from which to generate markdown.  This should be in XmlDocumentation format.
+        /// The file(s) from which to generate markdown.  This should be in
+        /// XmlDocumentation format.
         /// </summary>
         [Required]
         public ITaskItem[] InputXml { get; set; }
@@ -31,7 +32,8 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         public ITaskItem TargetDocumentDirPath { get; set; }
 
         /// <summary>
-        /// SourceDocumentDirPath is the top level directory in which to search for markdown files.
+        /// SourceDocumentDirPath is the top level directory in which to search
+        /// for markdown header files.
         /// </summary>
         [Required]
         public ITaskItem SourceDocumentDirPath { get; set; }
@@ -105,7 +107,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
             IEnumerable<TransformationInput> sourceDocumentsToExecute = null;
             //check for YAML-header files
             var sourceDocsWithYaml = markdownSourceDocuments.Where(doc =>
-                doc.Options != null
+                doc.Frontmatter != null
             );
             if (sourceDocsWithYaml.Count() > 0) {
                 sourceDocumentsToExecute = sourceDocsWithYaml.Select(src
@@ -116,8 +118,8 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
             if (sourceDocumentsToExecute == null) {
                 //try check Readme file
                 var readmeSourceDocument = markdownSourceDocuments.SingleOrDefault(src =>
-                    Path.GetFileNameWithoutExtension(src.FileName)
-                    .Equals("Readme", StringComparison.OrdinalIgnoreCase)
+                    Path.GetFileName(src.FileName)
+                        .Equals("README.md", StringComparison.OrdinalIgnoreCase)
                 );
                 if (readmeSourceDocument != null) {
                     sourceDocumentsToExecute = new[] {
@@ -145,7 +147,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
                     InputXml = new[] { xml },
                     SourceDocument = new SourceDocument() {
                         Body = string.Empty,
-                        Options = null,
+                        Frontmatter = null,
                         FileName = Path.GetFileNameWithoutExtension(xml.ItemSpec)
                     }
                 });
@@ -167,9 +169,9 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         /// <param name="fileName">A Markdown file with a PanDoc-style YAML header.</param>
         /// <returns>A SourceDocument object. Options is null </returns>
         public SourceDocument GetSourceDocument(string fileName) {
-            GetFileSections(fileName, out string frontMatter, out string body);
+            GetFileSections(fileName, out string frontmatterString, out string body);
             return new SourceDocument() {
-                Options = ReadOptionsFromString(frontMatter),
+                Frontmatter = ReadFrontmatterFromString(frontmatterString),
                 FileName = fileName,
                 Body = body
             };
@@ -179,10 +181,10 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         /// Use this to handle front matter in markdown files
         /// </summary>
         /// <param name="filePath">the path to the file</param>
-        /// <param name="frontMatter">the front matter found.  Empty string if missing or trivial.</param>
+        /// <param name="frontmatterString">the front matter found.  Empty string if missing or trivial.</param>
         /// <param name="body">the body of the source document</param>
         /// <returns>true if front matter indicator(s) are found</returns>
-        public static void GetFileSections(string filePath, out string frontMatter, out string body) {
+        public static void GetFileSections(string filePath, out string frontmatterString, out string body) {
             var lines = File.ReadLines(filePath);
             var firstLine = lines.FirstOrDefault() ?? string.Empty;
             var yamlLinesCount = 0;
@@ -199,28 +201,28 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
                     yamlLinesCount += 1;
                 }
 
-                frontMatter = yamlSB.ToString();
+                frontmatterString = yamlSB.ToString();
             } else {
-                frontMatter = string.Empty;
+                frontmatterString = string.Empty;
             }
             body = String.Join(Environment.NewLine, lines.Skip(yamlLinesCount));
         }
 
         private static readonly Regex EmptyFrontMatterRegex
             = new Regex(@"^---\s*$");
-        private YamlOptions ReadOptionsFromString(string frontMatter) {
+        private YamlFrontmatter ReadFrontmatterFromString(string frontMatter) {
             //HACK: Yaml deserializer considers a simple ---\r\n\ to *not* be a valid YAML doc.
             //we want to consider that a valid YAML doc.
             if (EmptyFrontMatterRegex.IsMatch(frontMatter)) {
-                return new YamlOptions();
+                return new YamlFrontmatter();
             }
 
             var input = new StringReader(frontMatter);
             var deserializer = new DeserializerBuilder()
-                .WithNamingConvention(CamelCaseNamingConvention.Instance)
+                .WithNamingConvention(HyphenatedNamingConvention.Instance)
                 .IgnoreUnmatchedProperties()
                 .Build();
-            var options = deserializer.Deserialize<YamlOptions>(input);
+            var options = deserializer.Deserialize<YamlFrontmatter>(input);
             return options;
         }
 

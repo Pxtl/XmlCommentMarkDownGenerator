@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Model {
     public class SourceDocument {
-        public YamlOptions Options { get; set; }
+        public YamlFrontmatter Frontmatter { get; set; }
         public string FileName { get; set; }
         public string Body { get; set; }
     }
