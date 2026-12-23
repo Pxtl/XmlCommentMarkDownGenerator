@@ -6,7 +6,7 @@ https://gist.github.com/lontivero/593fc51f1208555112e0
 `xmldocdowner` is available as both a command-line tool and as an MSBuild target
 (Sometimes as PxtlCa.XmlCommentMarkDownGenerator, which was too long and
 CamelCased so it has been renamed to `xmldocdowner`, but the old namespaces and
-class names are still used for backwards compatibility.
+class names are still used for backwards compatibility).
 
 There is not currently feature-parity between the build-target mode and the
 command-line mode.
