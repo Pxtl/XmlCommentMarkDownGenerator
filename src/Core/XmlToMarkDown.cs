@@ -79,14 +79,20 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                     var anchor = el.Attribute("cref") != null && el.Attribute("cref").Value.StartsWith("!:#");
                     name = anchor ? "seeAnchor" : "seePage";
                 }
-                //treat first Param element separately to add table headers.
-                if (name.EndsWith("param")
-                    && node
+                //treat first param/typeparam separately to add table headers.
+                //When a table of either kind precedes it, open the new table on
+                //a blank line so the tables do not merge into one malformed table.
+                if (name == "param" || name == "typeparam") {
+                    var prevSiblingName = node
                         .ElementsBeforeSelf()
                         .LastOrDefault()
                         ?.Name
-                        ?.LocalName != "param") {
-                    name = "firstparam";
+                        ?.LocalName;
+                    if (prevSiblingName != name) {
+                        name = (prevSiblingName == "param" || prevSiblingName == "typeparam")
+                            ? "firstparamAfterTable"
+                            : "firstparam";
+                    }
                 }
 
                 try {

@@ -93,6 +93,10 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 "|Name | Description |\n|-----|------|\n|{0}: |{1}|\n",
                 (x, context) => XmlToMarkdown.ExtractNameAndBody("name", x, context)
             ),
+            ["firstparamAfterTable"] = new TagRenderer(
+                "\n|Name | Description |\n|-----|------|\n|{0}: |{1}|\n",
+                (x, context) => XmlToMarkdown.ExtractNameAndBody("name", x, context)
+            ),
             ["typeparam"] = new TagRenderer(
                 "|{0}: |{1}|\n",
                 (x, context) => XmlToMarkdown.ExtractNameAndBody("name", x, context)
