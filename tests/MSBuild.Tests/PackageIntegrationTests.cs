@@ -10,7 +10,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;
 /// <summary>
 /// End-to-end tests of the NuGet package: pack the MSBuild project,
 /// then build a consumer project that references the package and
-/// verify the generated markdown lands in the consumer's Docs folder.
+/// verify the generated markdown lands in the consumer's docs folder.
 /// </summary>
 public class PackageIntegrationTests {
     static readonly string MsBuildProjectRelPath = "src/MSBuild/MSBuild.csproj";
@@ -22,7 +22,7 @@ public class PackageIntegrationTests {
         var feedDir = Path.Combine(temp.Path, "feed");
         var nugetCache = Path.Combine(temp.Path, "nuget-cache");
         var consumerDir = Path.Combine(temp.Path, "consumer");
-        var docsDir = Path.Combine(temp.Path, "Docs");
+        var docsDir = Path.Combine(temp.Path, "docs");
         Directory.CreateDirectory(feedDir);
         Directory.CreateDirectory(nugetCache);
         Directory.CreateDirectory(consumerDir);
