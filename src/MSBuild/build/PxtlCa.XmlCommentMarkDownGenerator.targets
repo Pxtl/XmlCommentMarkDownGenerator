@@ -21,7 +21,7 @@
       Condition="Exists('$(XCMGXmlFile)')"
       InputXml="$(XCMGXmlFile)"
       SourceDocumentDirPath="$(MSBuildProjectDirectory)"
-      TargetDocumentDirPath="$(MSBuildProjectDirectory)\..\Docs"
+      TargetDocumentDirPath="$(MSBuildProjectDirectory)\..\docs"
       UnexpectedTagAction="Warn"
     />
   </Target>

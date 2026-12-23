@@ -109,7 +109,7 @@ requires the three dashes to be the very first line in the file.
 - **UnexpectedTagAction**: can be one of Error, Warn, or None.  Determines how
   the generator should respond to an unexpected XML tag.
 - **OutputFile**: path including filename of the output file.  Relative to the
-  ../Docs folder.
+  ../docs folder.
 - **MergeSequence**: If merging multiple files into the same output file, this
   entry will be used to order them using a crude natural sort.
 
@@ -121,7 +121,7 @@ generates one XML files, and each executes the markdown generator separately.
 If you wish to manually customize your proj files for msbuild, you can feed more
 complicated targets into the MSBuild processor.
 
-You can choose a better target to `../Docs`, provide multiple XML files in a
+You can choose a better target to `../docs`, provide multiple XML files in a
 single execution (allowing your doc files to be concatenated together) and
 provide an alternate source documents folder.  See `GenerateMarkdown.cs` for
 details.
