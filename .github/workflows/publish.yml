@@ -10,6 +10,9 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Required to fetch the OIDC token
+      contents: read # Required to checkout repository code
     steps:
       - uses: actions/checkout@v4
 
