@@ -39,7 +39,7 @@ jobs:
 
       - name: Smoke test xmldocdowner tool
         run: |
-          dotnet tool install xmldocdowner --tool-spath ./.tools --add-source ./artifacts
+          dotnet tool install xmldocdowner --tool-path ./.tools --add-source ./artifacts
           ./.tools/xmldocdowner --help
 
       # Get a short-lived NuGet API key
