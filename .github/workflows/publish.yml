@@ -37,12 +37,12 @@ jobs:
 
       - name: Pack
         run: |
-          dotnet pack src/MSBuild/MSBuild.csproj -c Release -o artifacts
-          dotnet pack src/Cli/Cli.csproj -c Release -o artifacts
+          dotnet pack src/MSBuild/MSBuild.csproj -c Release -o ./nuget
+          dotnet pack src/Cli/Cli.csproj -c Release -o ./nuget
 
       - name: Smoke test xmldocdowner tool
         run: |
-          dotnet tool install xmldocdowner --tool-path ./.tools --add-source ./artifacts
+          dotnet tool install xmldocdowner --tool-path ./.tools --add-source ./nuget
           ./.tools/xmldocdowner --help
 
       # Get a short-lived NuGet API key
