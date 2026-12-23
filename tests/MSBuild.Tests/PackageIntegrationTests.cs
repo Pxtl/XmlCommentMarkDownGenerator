@@ -33,43 +33,7 @@ public class PackageIntegrationTests {
         var nupkg = Directory.GetFiles(feedDir, "*.nupkg").Single();
         var version = VersionProps.ReadVersion(repoRoot);
 
-        File.WriteAllText(Path.Combine(consumerDir, "NuGet.config"), $@"<?xml version=""1.0"" encoding=""utf-8""?>
-<configuration>
-  <packageSources>
-    <!-- Hermetic source list: the package under test from the local feed; its declared
-         dependencies (Microsoft.Build.*, YamlDotNet) from nuget.org. -->
-    <clear />
-    <add key=""localfeed"" value=""{feedDir}"" />
-    <add key=""nuget.org"" value=""https://api.nuget.org/v3/index.json"" />
-  </packageSources>
-</configuration>
-");
-        File.WriteAllText(Path.Combine(consumerDir, "Consumer.csproj"), $@"<Project Sdk=""Microsoft.NET.Sdk"">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include=""PxtlCa.XmlCommentMarkDownGenerator"" Version=""{version}"" />
-  </ItemGroup>
-</Project>
-");
-        File.WriteAllText(Path.Combine(consumerDir, "Class1.cs"), @"namespace Consumer;
-
-/// <summary>
-/// A demo class.
-/// </summary>
-public class Class1 {
-    /// <summary>
-    /// Does a thing.
-    /// </summary>
-    /// <param name=""x"">The input.</param>
-    /// <returns>Always 42.</returns>
-    public int DoThing(int x) {
-        return 42;
-    }
-}
-");
+        WriteConsumerProject(consumerDir, feedDir, version);
 
         var (buildCode, buildOutput) = RunDotnet(consumerDir, "build", new Dictionary<string, string> {
             ["NUGET_PACKAGES"] = nugetCache
@@ -86,6 +50,131 @@ public class Class1 {
         Assert.Contains("A demo class.", md);
         Assert.Contains("|x: |The input.|", md);
         Assert.Contains("**Returns**: Always 42.", md);
+    }
+
+    [Fact]
+    public void NuGetPackage_TargetDocumentDirPath_RootedUserValue_IsUsed() {
+        var repoRoot = FindRepoRoot();
+        using var temp = new TempDirectory();
+        var feedDir = Path.Combine(temp.Path, "feed");
+        var nugetCache = Path.Combine(temp.Path, "nuget-cache");
+        var consumerDir = Path.Combine(temp.Path, "consumer");
+        var userDocsDir = Path.Combine(temp.Path, "user-docs");
+        var solutionDir = Path.Combine(temp.Path, "sol");
+        Directory.CreateDirectory(feedDir);
+        Directory.CreateDirectory(nugetCache);
+        Directory.CreateDirectory(consumerDir);
+
+        var (packCode, packOutput) = RunDotnet(repoRoot, $"pack {MsBuildProjectRelPath} -c Release -o {feedDir}");
+        Assert.True(packCode == 0, $"dotnet pack failed ({packCode}):\n{packOutput}");
+
+        var version = VersionProps.ReadVersion(repoRoot);
+        WriteConsumerProject(consumerDir, feedDir, version,
+            $"    <TargetDocumentDirPath>{userDocsDir}</TargetDocumentDirPath>\n");
+
+        // SolutionDir is also set: a rooted user value must beat both the
+        // $(SolutionDir) and project-parent defaults.
+        var (buildCode, buildOutput) = RunDotnet(consumerDir, $"build -p:SolutionDir=\"{solutionDir}/\"", new Dictionary<string, string> {
+            ["NUGET_PACKAGES"] = nugetCache
+        });
+        Assert.True(buildCode == 0, $"consumer build failed ({buildCode}):\n{buildOutput}");
+
+        var mdPath = Path.Combine(userDocsDir, "Consumer.md");
+        Assert.True(File.Exists(mdPath), $"expected markdown at {mdPath}; build output:\n{buildOutput}");
+        Assert.Contains("# Consumer #", File.ReadAllText(mdPath));
+    }
+
+    [Fact]
+    public void NuGetPackage_TargetDocumentDirPath_RelativeUserValue_ResolvesAgainstProjectDirectory() {
+        var repoRoot = FindRepoRoot();
+        using var temp = new TempDirectory();
+        var feedDir = Path.Combine(temp.Path, "feed");
+        var nugetCache = Path.Combine(temp.Path, "nuget-cache");
+        var consumerDir = Path.Combine(temp.Path, "consumer");
+        Directory.CreateDirectory(feedDir);
+        Directory.CreateDirectory(nugetCache);
+        Directory.CreateDirectory(consumerDir);
+
+        var (packCode, packOutput) = RunDotnet(repoRoot, $"pack {MsBuildProjectRelPath} -c Release -o {feedDir}");
+        Assert.True(packCode == 0, $"dotnet pack failed ({packCode}):\n{packOutput}");
+
+        var version = VersionProps.ReadVersion(repoRoot);
+        WriteConsumerProject(consumerDir, feedDir, version,
+            "    <TargetDocumentDirPath>custom-docs</TargetDocumentDirPath>\n");
+
+        var (buildCode, buildOutput) = RunDotnet(consumerDir, "build", new Dictionary<string, string> {
+            ["NUGET_PACKAGES"] = nugetCache
+        });
+        Assert.True(buildCode == 0, $"consumer build failed ({buildCode}):\n{buildOutput}");
+
+        var mdPath = Path.Combine(consumerDir, "custom-docs", "Consumer.md");
+        Assert.True(File.Exists(mdPath), $"expected markdown at {mdPath}; build output:\n{buildOutput}");
+        Assert.Contains("# Consumer #", File.ReadAllText(mdPath));
+    }
+
+    [Fact]
+    public void NuGetPackage_TargetDocumentDirPath_DefaultsToSolutionDirDocs() {
+        var repoRoot = FindRepoRoot();
+        using var temp = new TempDirectory();
+        var feedDir = Path.Combine(temp.Path, "feed");
+        var nugetCache = Path.Combine(temp.Path, "nuget-cache");
+        var consumerDir = Path.Combine(temp.Path, "consumer");
+        var solutionDir = Path.Combine(temp.Path, "sol");
+        Directory.CreateDirectory(feedDir);
+        Directory.CreateDirectory(nugetCache);
+        Directory.CreateDirectory(consumerDir);
+
+        var (packCode, packOutput) = RunDotnet(repoRoot, $"pack {MsBuildProjectRelPath} -c Release -o {feedDir}");
+        Assert.True(packCode == 0, $"dotnet pack failed ({packCode}):\n{packOutput}");
+
+        var version = VersionProps.ReadVersion(repoRoot);
+        WriteConsumerProject(consumerDir, feedDir, version);
+
+        // Mimic MSBuild, which sets SolutionDir with a trailing slash when
+        // building from a solution.
+        var (buildCode, buildOutput) = RunDotnet(consumerDir, $"build -p:SolutionDir=\"{solutionDir}/\"", new Dictionary<string, string> {
+            ["NUGET_PACKAGES"] = nugetCache
+        });
+        Assert.True(buildCode == 0, $"consumer build failed ({buildCode}):\n{buildOutput}");
+
+        var mdPath = Path.Combine(solutionDir, "docs", "Consumer.md");
+        Assert.True(File.Exists(mdPath), $"expected markdown at {mdPath}; build output:\n{buildOutput}");
+        // The project-parent default must not be used when SolutionDir is defined.
+        Assert.False(File.Exists(Path.Combine(temp.Path, "docs", "Consumer.md")));
+    }
+
+    [Fact]
+    public void NuGetPackage_SourceDocumentDirPath_UserValue_IsUsed() {
+        var repoRoot = FindRepoRoot();
+        using var temp = new TempDirectory();
+        var feedDir = Path.Combine(temp.Path, "feed");
+        var nugetCache = Path.Combine(temp.Path, "nuget-cache");
+        var consumerDir = Path.Combine(temp.Path, "consumer");
+        var headersDir = Path.Combine(temp.Path, "headers");
+        var docsDir = Path.Combine(temp.Path, "docs");
+        Directory.CreateDirectory(feedDir);
+        Directory.CreateDirectory(nugetCache);
+        Directory.CreateDirectory(consumerDir);
+        Directory.CreateDirectory(headersDir);
+
+        var (packCode, packOutput) = RunDotnet(repoRoot, $"pack {MsBuildProjectRelPath} -c Release -o {feedDir}");
+        Assert.True(packCode == 0, $"dotnet pack failed ({packCode}):\n{packOutput}");
+
+        var version = VersionProps.ReadVersion(repoRoot);
+        File.WriteAllText(Path.Combine(headersDir, "Consumer.md"), "My header line.\n");
+        WriteConsumerProject(consumerDir, feedDir, version,
+            $"    <SourceDocumentDirPath>{headersDir}</SourceDocumentDirPath>\n");
+
+        var (buildCode, buildOutput) = RunDotnet(consumerDir, "build", new Dictionary<string, string> {
+            ["NUGET_PACKAGES"] = nugetCache
+        });
+        Assert.True(buildCode == 0, $"consumer build failed ({buildCode}):\n{buildOutput}");
+
+        var mdPath = Path.Combine(docsDir, "Consumer.md");
+        Assert.True(File.Exists(mdPath), $"expected markdown at {mdPath}; build output:\n{buildOutput}");
+        var md = File.ReadAllText(mdPath);
+        Assert.Contains("My header line.", md);
+        Assert.Contains("# Consumer #", md);
     }
 
     [Fact]
@@ -115,6 +204,50 @@ public class Class1 {
         // The task must be self-contained: no package dependency on the private Core package
         // (Core.dll is bundled under tools/ instead).
         Assert.DoesNotContain("PxtlCa.XmlCommentMarkDownGenerator.Core", nuspec);
+    }
+
+    /// <summary>
+    /// Writes a consumer project that references the package under test, with an
+    /// optional extra property inside its top-level PropertyGroup.
+    /// </summary>
+    static void WriteConsumerProject(string consumerDir, string feedDir, string version, string propertyOverride = "") {
+        File.WriteAllText(Path.Combine(consumerDir, "NuGet.config"), $@"<?xml version=""1.0"" encoding=""utf-8""?>
+<configuration>
+  <packageSources>
+    <!-- Hermetic source list: the package under test from the local feed; its declared
+         dependencies (Microsoft.Build.*, YamlDotNet) from nuget.org. -->
+    <clear />
+    <add key=""localfeed"" value=""{feedDir}"" />
+    <add key=""nuget.org"" value=""https://api.nuget.org/v3/index.json"" />
+  </packageSources>
+</configuration>
+");
+        File.WriteAllText(Path.Combine(consumerDir, "Consumer.csproj"), $@"<Project Sdk=""Microsoft.NET.Sdk"">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+{propertyOverride}  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include=""PxtlCa.XmlCommentMarkDownGenerator"" Version=""{version}"" />
+  </ItemGroup>
+</Project>
+");
+        File.WriteAllText(Path.Combine(consumerDir, "Class1.cs"), @"namespace Consumer;
+
+/// <summary>
+/// A demo class.
+/// </summary>
+public class Class1 {
+    /// <summary>
+    /// Does a thing.
+    /// </summary>
+    /// <param name=""x"">The input.</param>
+    /// <returns>Always 42.</returns>
+    public int DoThing(int x) {
+        return 42;
+    }
+}
+");
     }
 
     static string FindRepoRoot() {

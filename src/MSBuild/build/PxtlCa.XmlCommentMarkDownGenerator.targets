@@ -5,11 +5,53 @@
     AssemblyFile="$(MSBuildThisFileDirectory)..\tools\PxtlCa.XmlCommentMarkDownGenerator.MSBuild.dll" />
 
   <!--
-    Runs after every Build target execution.  Named uniquely (not "AfterBuild")
-    because the .NET SDK reserves the name "AfterBuild" (Microsoft.Common.CurrentVersion.targets)
-    and a same-named target here is either shadowed by the SDK's empty hook or
-    shadows it inconsistently depending on evaluation context.
+    Where the generator reads markdown headers from and writes output to is
+    controlled by the SourceDocumentDirPath and TargetDocumentDirPath MSBuild
+    properties.
+
+    User-set values are used as-is when rooted (absolute); relative user values
+    are resolved against the project directory.  When unset, SourceDocumentDirPath
+    defaults to the project directory and TargetDocumentDirPath defaults to
+    $(SolutionDir)docs when building from a solution, otherwise the parent of the
+    project directory plus docs.
   -->
+  <PropertyGroup>
+    <!--
+      Snapshot user-set state before the defaults below overwrite the properties.
+      Property functions are precomputed into their own properties because
+      Condition attributes cannot contain a function call nested inside quotes.
+    -->
+    <XCMGSourceDocUserSet Condition="'$(SourceDocumentDirPath)' != ''">1</XCMGSourceDocUserSet>
+    <XCMGTargetDocUserSet Condition="'$(TargetDocumentDirPath)' != ''">1</XCMGTargetDocUserSet>
+    <XCMGSourceDocStartsSlash>$(SourceDocumentDirPath.StartsWith('/'))</XCMGSourceDocStartsSlash>
+    <XCMGSourceDocStartsBslash>$(SourceDocumentDirPath.StartsWith('\'))</XCMGSourceDocStartsBslash>
+    <XCMGSourceDocHasColon>$(SourceDocumentDirPath.Contains(':'))</XCMGSourceDocHasColon>
+    <XCMGTargetDocStartsSlash>$(TargetDocumentDirPath.StartsWith('/'))</XCMGTargetDocStartsSlash>
+    <XCMGTargetDocStartsBslash>$(TargetDocumentDirPath.StartsWith('\'))</XCMGTargetDocStartsBslash>
+    <XCMGTargetDocHasColon>$(TargetDocumentDirPath.Contains(':'))</XCMGTargetDocHasColon>
+
+    <!-- Rooted means absolute: starts with '/' or '\' (unix/windows root) or contains ':' (windows drive letter). -->
+    <XCMGSourceDocRooted Condition="'$(XCMGSourceDocUserSet)' != '' And ('$(XCMGSourceDocStartsSlash)' == 'True' Or '$(XCMGSourceDocStartsBslash)' == 'True' Or '$(XCMGSourceDocHasColon)' == 'True')">$(XCMGSourceDocUserSet)</XCMGSourceDocRooted>
+    <XCMGTargetDocRooted Condition="'$(XCMGTargetDocUserSet)' != '' And ('$(XCMGTargetDocStartsSlash)' == 'True' Or '$(XCMGTargetDocStartsBslash)' == 'True' Or '$(XCMGTargetDocHasColon)' == 'True')">$(XCMGTargetDocUserSet)</XCMGTargetDocRooted>
+
+    <!-- Relative user values are resolved against the project directory. -->
+    <SourceDocumentDirPath Condition="'$(XCMGSourceDocUserSet)' != '' And '$(XCMGSourceDocRooted)' == ''">$(MSBuildProjectDirectory)\$(SourceDocumentDirPath)</SourceDocumentDirPath>
+    <TargetDocumentDirPath Condition="'$(XCMGTargetDocUserSet)' != '' And '$(XCMGTargetDocRooted)' == ''">$(MSBuildProjectDirectory)\$(TargetDocumentDirPath)</TargetDocumentDirPath>
+
+    <!--
+      Defaults.  Note: MSBuild sets $(SolutionDir) to the literal sentinel
+      '*Undefined*' when not building from a solution, so that is treated as
+      unset.
+    -->
+    <SourceDocumentDirPath Condition="'$(SourceDocumentDirPath)' == ''">$(MSBuildProjectDirectory)</SourceDocumentDirPath>
+    <XCMGDefaultDocsRoot>$(SolutionDir)</XCMGDefaultDocsRoot>
+    <XCMGDefaultDocsRoot Condition="'$(XCMGDefaultDocsRoot)' == '' Or '$(XCMGDefaultDocsRoot)' == '*Undefined*'">$(MSBuildProjectDirectory)\..</XCMGDefaultDocsRoot>
+    <XCMGRootEndsSlash>$(XCMGDefaultDocsRoot.EndsWith('/'))</XCMGRootEndsSlash>
+    <XCMGRootEndsBslash>$(XCMGDefaultDocsRoot.EndsWith('\'))</XCMGRootEndsBslash>
+    <XCMGDefaultDocsRoot Condition="'$(XCMGRootEndsSlash)' != 'True' And '$(XCMGRootEndsBslash)' != 'True'">$(XCMGDefaultDocsRoot)\</XCMGDefaultDocsRoot>
+    <TargetDocumentDirPath Condition="'$(XCMGTargetDocUserSet)' == ''">$(XCMGDefaultDocsRoot)docs</TargetDocumentDirPath>
+  </PropertyGroup>
+
   <Target Name="PxtlCaXmlCommentMarkDownGeneratorAfterBuild" AfterTargets="Build">
     <PropertyGroup>
       <XCMGXmlFile>$(MSBuildProjectDirectory)\$(OutputPath)$(AssemblyName).xml</XCMGXmlFile>
@@ -20,8 +62,8 @@
     <GenerateMarkdown
       Condition="Exists('$(XCMGXmlFile)')"
       InputXml="$(XCMGXmlFile)"
-      SourceDocumentDirPath="$(MSBuildProjectDirectory)"
-      TargetDocumentDirPath="$(MSBuildProjectDirectory)\..\docs"
+      SourceDocumentDirPath="$(SourceDocumentDirPath)"
+      TargetDocumentDirPath="$(TargetDocumentDirPath)"
       UnexpectedTagAction="Warn"
     />
   </Target>
