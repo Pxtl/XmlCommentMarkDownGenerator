@@ -13,7 +13,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;
 /// verify the generated markdown lands in the consumer's Docs folder.
 /// </summary>
 public class PackageIntegrationTests {
-    static readonly string MsBuildProjectRelPath = "src/PxtlCa.XmlCommentMarkDownGenerator.MSBuild/PxtlCa.XmlCommentMarkDownGenerator.MSBuild.csproj";
+    static readonly string MsBuildProjectRelPath = "src/MSBuild/MSBuild.csproj";
 
     [Fact]
     public void NuGetPackage_GeneratesMarkdownForConsumerProject() {
@@ -119,10 +119,10 @@ public class Class1 {
 
     static string FindRepoRoot() {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "XmlCommentMarkDownGenerator.slnx"))) {
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "xmldocdowner.slnx"))) {
             dir = dir.Parent;
         }
-        Assert.True(dir != null, "could not find repo root (XmlCommentMarkDownGenerator.slnx) above " + AppContext.BaseDirectory);
+        Assert.True(dir != null, "could not find repo root (xmldocdowner.slnx) above " + AppContext.BaseDirectory);
         return dir.FullName;
     }
 

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Core/Core.csproj" />
+    <Project Path="src/Cli/Cli.csproj" />
+    <Project Path="src/MSBuild/MSBuild.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Testing.Lib/Testing.Lib.csproj" />
+    <Project Path="tests/Core.Tests/Core.Tests.csproj" />
+    <Project Path="tests/MSBuild.Tests/MSBuild.Tests.csproj" />
+    <Project Path="tests/Cli.Tests/Cli.Tests.csproj" />
+  </Folder>
+</Solution>

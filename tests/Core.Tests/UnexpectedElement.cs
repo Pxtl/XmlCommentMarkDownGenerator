@@ -1,15 +1,15 @@
 using System.Text.RegularExpressions;
 using System.Xml;
 using PxtlCa.XmlCommentMarkDownGenerator;
-using PxtlCa.XmlCommentMarkDownGenerator.Tests.Util;
+using PxtlCa.XmlCommentMarkDownGenerator.Core.Tests.Util;
 using Xunit;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator.Tests;
+namespace PxtlCa.XmlCommentMarkDownGenerator.Core.Tests;
 
 public class UnexpectedElement {
     [Fact]
     public void TestUnexpectedElementError() {
-        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.UnexpectedElement_input.xml";
+        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Core.Tests.UnexpectedElement_input.xml";
         var testInput = Helper.FetchResourceAsString(inputResourceName);
 
         //exception thrown below
@@ -18,7 +18,7 @@ public class UnexpectedElement {
 
     [Fact]
     public void TestUnexpectedElementWarning() {
-        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.UnexpectedElement_input.xml";
+        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Core.Tests.UnexpectedElement_input.xml";
         Regex normalizeSpace = new(@"\s+", RegexOptions.Compiled);
         var testInput = Helper.FetchResourceAsString(inputResourceName);
         var warningLogger = new TestWarningLogger();
@@ -33,7 +33,7 @@ public class UnexpectedElement {
 
     [Fact]
     public void TestUnexpectedElementAccept() {
-        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.UnexpectedElement_input.xml";
+        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Core.Tests.UnexpectedElement_input.xml";
         var testInput = Helper.FetchResourceAsString(inputResourceName);
         var warningLogger = new TestWarningLogger();
         var context = new ConversionContext {

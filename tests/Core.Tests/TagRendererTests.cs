@@ -1,7 +1,7 @@
-using PxtlCa.XmlCommentMarkDownGenerator.Tests.Util;
+using PxtlCa.XmlCommentMarkDownGenerator.Core.Tests.Util;
 using Xunit;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator.Tests;
+namespace PxtlCa.XmlCommentMarkDownGenerator.Core.Tests;
 
 public class TagRendererTests {
     static ConversionContext Context() {

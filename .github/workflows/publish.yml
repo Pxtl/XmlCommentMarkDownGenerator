@@ -34,8 +34,8 @@ jobs:
 
       - name: Pack
         run: |
-          dotnet pack src/PxtlCa.XmlCommentMarkDownGenerator.MSBuild/PxtlCa.XmlCommentMarkDownGenerator.MSBuild.csproj -c Release -o artifacts
-          dotnet pack src/PxtlCa.XmlCommentMarkDownGenerator.Cli/PxtlCa.XmlCommentMarkDownGenerator.Cli.csproj -c Release -o artifacts
+          dotnet pack src/MSBuild/MSBuild.csproj -c Release -o artifacts
+          dotnet pack src/Cli/Cli.csproj -c Release -o artifacts
 
       - name: Smoke test xmldocdowner tool
         run: |

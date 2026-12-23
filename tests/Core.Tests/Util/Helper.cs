@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator.Tests.Util;
+namespace PxtlCa.XmlCommentMarkDownGenerator.Core.Tests.Util;
 
 public static class Helper {
     public static string FetchResourceAsString(string resourceName) {
@@ -11,7 +11,7 @@ public static class Helper {
     }
 
     public static string GetRegressionTestXml() {
-        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Tests.RegressionBigVariant_input.xml";
+        var inputResourceName = "PxtlCa.XmlCommentMarkDownGenerator.Core.Tests.RegressionBigVariant_input.xml";
         return FetchResourceAsString(inputResourceName);
     }
 }

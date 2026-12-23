@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator.Tests;
+namespace PxtlCa.XmlCommentMarkDownGenerator.Core.Tests;
 
 public class ConversionContextTests {
     [Fact]

@@ -6,11 +6,12 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PxtlCa.XmlCommentMarkDownGenerator.Cli</RootNamespace>
+    <AssemblyName>PxtlCa.XmlCommentMarkDownGenerator.Cli</AssemblyName>
     <AssemblyName>xmldocdowner</AssemblyName>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
-    <RootNamespace>PxtlCa.XmlCommentMarkDownGenerator.Cli</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PxtlCa.XmlCommentMarkDownGenerator.Core\PxtlCa.XmlCommentMarkDownGenerator.Core.csproj" />
+    <ProjectReference Include="..\Core\Core.csproj" />
   </ItemGroup>
 
   <PropertyGroup Label="Packing">

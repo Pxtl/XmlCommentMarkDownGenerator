@@ -5,6 +5,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests</AssemblyName>
+    <RootNamespace>PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
@@ -22,16 +24,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\PxtlCa.XmlCommentMarkDownGenerator.Core\PxtlCa.XmlCommentMarkDownGenerator.Core.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="ElementC_input.xml" />
-    <EmbeddedResource Include="ElementPara_input.xml" />
-    <EmbeddedResource Include="ElementParam_input.xml" />
-    <EmbeddedResource Include="RegressionBigVariant_input.xml" />
-    <EmbeddedResource Include="RegressionBigVariant_output.md" />
-    <EmbeddedResource Include="UnexpectedElement_input.xml" />
+    <ProjectReference Include="..\..\src\MSBuild\MSBuild.csproj" />
+    <ProjectReference Include="..\Core.Tests\Core.Tests.csproj" />
+    <ProjectReference Include="..\Testing.Lib\Testing.Lib.csproj" />
   </ItemGroup>
 
 </Project>

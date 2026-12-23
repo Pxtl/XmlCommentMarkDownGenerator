@@ -3,6 +3,8 @@
   <Import Project="..\..\Standard.props" />
 
   <PropertyGroup>
+    <AssemblyName>PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib</AssemblyName>
+    <RootNamespace>PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib</RootNamespace>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 

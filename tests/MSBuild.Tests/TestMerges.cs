@@ -3,7 +3,7 @@ using Microsoft.Build.Framework;
 using Microsoft.Build.Utilities;
 using PxtlCa.XmlCommentMarkDownGenerator;
 using PxtlCa.XmlCommentMarkDownGenerator.Testing.Lib;
-using PxtlCa.XmlCommentMarkDownGenerator.Tests.Util;
+using PxtlCa.XmlCommentMarkDownGenerator.Core.Tests.Util;
 using Xunit;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild.Tests;

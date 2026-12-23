@@ -12,7 +12,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.Cli.Tests;
 /// package type, xmldocdowner command name, net10.0 tool layout.
 /// </summary>
 public class ToolPackageTests {
-    static readonly string CliProjectRelPath = "src/PxtlCa.XmlCommentMarkDownGenerator.Cli/PxtlCa.XmlCommentMarkDownGenerator.Cli.csproj";
+    static readonly string CliProjectRelPath = "src/Cli/Cli.csproj";
 
     [Fact]
     public void Cli_Pack_ProducesXmldocdownerToolPackage() {
@@ -56,10 +56,10 @@ public class ToolPackageTests {
 
     static string FindRepoRoot() {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "XmlCommentMarkDownGenerator.slnx"))) {
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "xmldocdowner.slnx"))) {
             dir = dir.Parent;
         }
-        Assert.True(dir != null, "could not find repo root (XmlCommentMarkDownGenerator.slnx) above " + AppContext.BaseDirectory);
+        Assert.True(dir != null, "could not find repo root (xmldocdowner.slnx) above " + AppContext.BaseDirectory);
         return dir.FullName;
     }
 

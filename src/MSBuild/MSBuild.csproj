@@ -5,11 +5,11 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>PxtlCa.XmlCommentMarkDownGenerator.MSBuild</AssemblyName>
+    <RootNamespace>PxtlCa.XmlCommentMarkDownGenerator.MSBuild</RootNamespace>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
-    <AssemblyName>PxtlCa.XmlCommentMarkDownGenerator.MSBuild</AssemblyName>
-    <RootNamespace>PxtlCa.XmlCommentMarkDownGenerator.MSBuild</RootNamespace>
     <!-- Ensure direct package dependencies (e.g. YamlDotNet) land in the output dir so the pack step can place them in tools/. -->
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
@@ -22,7 +22,7 @@
 
   <ItemGroup>
     <!-- Compile against Core, but do NOT emit it as a package dependency: the task is self-contained and bundles Core.dll into tools/ (see Packing items below). Core is a private package, so a consumer could not restore it. -->
-    <ProjectReference Include="..\PxtlCa.XmlCommentMarkDownGenerator.Core\PxtlCa.XmlCommentMarkDownGenerator.Core.csproj" ExcludeAssets="all" />
+    <ProjectReference Include="..\Core\Core.csproj" ExcludeAssets="all" />
   </ItemGroup>
 
   <PropertyGroup Label="Packing">
