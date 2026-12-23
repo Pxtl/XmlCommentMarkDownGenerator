@@ -8,16 +8,19 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
     /// <summary>
     /// Helper internal class for the Node conversion
     /// </summary>
-    public class ConversionContext {
+    public record class ConversionContext {
         /// <summary>
         /// Warning log writer.  Throws exceptions if null.
         /// </summary>
-        public IWarningLogger WarningLogger { get; set; }
-        public string AssemblyName { get; set; }
-        public ConversionContext MutateAssemblyName(string assemblyName) {
-            AssemblyName = assemblyName;
-            return this;
-        }
-        public UnexpectedTagActionEnum UnexpectedTagAction { get; set; } = UnexpectedTagActionEnum.Error;
+        public IWarningLogger WarningLogger { get; init; }
+        /// <summary>
+        /// The name of the assembly the current object is defined within.  Must
+        /// be set before passing this context to the xml object's processor.
+        /// </summary>
+        public string AssemblyName { get; init; }
+        /// <summary>
+        /// What to do if an unexpected XML tag is found.
+        /// </summary>
+        public UnexpectedTagActionEnum UnexpectedTagAction { get; init; } = UnexpectedTagActionEnum.Error;
     }
 }

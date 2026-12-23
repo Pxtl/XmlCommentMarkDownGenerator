@@ -10,8 +10,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
     public static class XmlToMarkdown {
         public static string ToMarkDown(this string s) {
             return s.ToMarkDown(new ConversionContext {
-                UnexpectedTagAction = UnexpectedTagActionEnum.Error
-                ,
+                UnexpectedTagAction = UnexpectedTagActionEnum.Error,
                 WarningLogger = new TextWriterWarningLogger(Console.Error)
             });
         }

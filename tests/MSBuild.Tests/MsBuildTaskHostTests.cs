@@ -45,7 +45,7 @@ public class MsBuildTaskHostTests {
         var stdoutTask = p.StandardOutput.ReadToEndAsync();
         var stderrTask = p.StandardError.ReadToEndAsync();
         var exited = p.WaitForExit(TimeSpan.FromMinutes(10));
-        Assert.True(exited, $"dotnet {args} did not exit within 10 minutes");
+        Assert.True(exited, userMessage: $"dotnet {args} did not exit within 10 minutes");
         return (p.ExitCode, stdoutTask.Result + stderrTask.Result);
     }
 }

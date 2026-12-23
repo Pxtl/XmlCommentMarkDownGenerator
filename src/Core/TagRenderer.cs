@@ -22,7 +22,11 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 "# {0} #\n\n{1}\n\n",
                 (x, context) => new[]{
                         x.Element("assembly").Element("name").Value,
-                        x.Element("members").Elements("member").ToMarkDown(context.MutateAssemblyName(x.Element("assembly").Element("name").Value))
+                        x.Element("members")
+                            .Elements("member")
+                            .ToMarkDown(context with {
+                                AssemblyName = x.Element("assembly").Element("name").Value
+                            })
                 }
             ),
             ["br"] = new TagRenderer(
@@ -119,6 +123,4 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
             ),
         };
     }
-
-
 }
