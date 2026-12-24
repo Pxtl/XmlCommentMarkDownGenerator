@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
+namespace PxtlCa.XmlCommentMarkDownGenerator {
     public class CrudeNaturalSort : IComparer<string> {
         public static CrudeNaturalSort Instance { get; } = new CrudeNaturalSort();
 

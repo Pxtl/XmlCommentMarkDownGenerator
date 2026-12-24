@@ -8,18 +8,12 @@ https://gist.github.com/lontivero/593fc51f1208555112e0
 CamelCased so it has been renamed to `xmldocdowner`, but the old namespaces and
 class names are still used for backwards compatibility).
 
-There is not currently feature-parity between the build-target mode and the
-command-line mode.
-
-Features involving merging a MarkDown document into the generated file are
-currently build-target-only.
-
 ## Command Line Tool
 
 ```
 Usage: xmldocdowner -i InputFileName.xml -o OutputFileName.md
 
-  -i, --inputfile     Input xml file to read.
+  -i, --inputfile     Input xml file to read.  May be passed multiple times.
 
   --cin               Read input from console instead of file.
 
@@ -27,8 +21,31 @@ Usage: xmldocdowner -i InputFileName.xml -o OutputFileName.md
 
   --cout              Write output to console instead of file.
 
+  -u, --unexpected    Handle unexpected tags as Accept, Warn, or Error
+                      (default: Error).
+
+  --sourcedir         Directory containing markdown header documents
+                      (default: current directory).  Implies merge mode:
+                      input xml files are matched to headers and merged
+                      into --targetdir.
+
+  --targetdir         Directory in which generated output files are written
+                      (required with --sourcedir).
+
+  --ymlschema         Print the frontmatter schema (in --schemaformat,
+                      default json) and exit.
+
+  --schemaformat      Schema format for --ymlschema: json (default) or yaml.
+
   --help              Display this help screen.
 ```
+
+Without `--sourcedir`, the tool reads each input xml file and writes one
+markdown file per input (`-o`/`--cout` apply to the single-input case).
+With `--sourcedir`, it runs in merge mode: markdown header documents in
+`--sourcedir` are matched to the input xml files (see
+[YAML Header Blocks](#yaml-header-blocks)) and the merged output is written
+under `--targetdir`.
 
 The command line tool is published as the `xmldocdowner` dotnet tool
 (`dotnet tool install --global xmldocdowner`).  Execute
@@ -97,21 +114,33 @@ For more precise control, you can modify your header file with a YAML header blo
 
 ```yaml
 ---
-UnexpectedTagAction: Error
-OutputFile: myApplicationNameChanged.lib.md
-MergeSequence: 1
+unexpected-tag-action: warn
+output-file-path: myApplicationNameChanged.lib.md
+merge-sequence: 1
+assembly-names: myApplication.Lib
+namespaces: MyCompany.MyApp
 ---
 ```
 
 This would be followed by normal MarkDown text. Note that the YAML parser
-requires the three dashes to be the very first line in the file.
+requires the three dashes to be the very first line in the file.  Keys are
+hyphenated and case-sensitive; `xmldocdowner --ymlschema` prints a JSON (or
+`--ymlschema --schemaformat yaml` a YAML) schema of the block for editor
+completion.
 
-- **UnexpectedTagAction**: can be one of Error, Warn, or None.  Determines how
-  the generator should respond to an unexpected XML tag.
-- **OutputFile**: path including filename of the output file.  Relative to the
-  ../docs folder.
-- **MergeSequence**: If merging multiple files into the same output file, this
+- **unexpected-tag-action**: `error`, `warn`, or `accept` (case-insensitive).
+  Determines how the generator should respond to an unexpected XML tag.  When
+  omitted, the task/CLI default applies (Error).
+- **output-file-path**: path including filename of the output file.  Relative
+  to the target document directory (`TargetDocumentDirPath` / `--targetdir`).
+  Defaults to the header document's file name with a .md extension.
+- **merge-sequence**: If merging multiple files into the same output file, this
   entry will be used to order them using a crude natural sort.
+- **assembly-names**: comma-separated list of input xml file names (without
+  extension).  When non-empty, this header only merges with the listed input
+  files.
+- **namespaces**: comma-separated list of namespaces.  When non-empty, only
+  members from the listed namespaces are included in the generated markdown.
 
 Note that the merge sequence is meaningless in typical workflow - each project
 generates one XML files, and each executes the markdown generator separately.

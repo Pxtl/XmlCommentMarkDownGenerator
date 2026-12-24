@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Core\Core.csproj" />
+    <ProjectReference Include="..\Testing.Lib\Testing.Lib.csproj" />
   </ItemGroup>
 
   <ItemGroup>

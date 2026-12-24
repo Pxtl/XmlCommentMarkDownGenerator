@@ -75,6 +75,53 @@ public class CliProcessTests {
         Assert.Contains("## Type Greeting", md);
     }
 
+    [Fact]
+    public void MergeMode_WritesMergedOutputToTargetDir() {
+        using var tempDir = new TempDirectory();
+        var srcDir = Path.Combine(tempDir.Path, "src");
+        var outDir = Path.Combine(tempDir.Path, "out");
+        Directory.CreateDirectory(srcDir);
+        Directory.CreateDirectory(outDir);
+        File.WriteAllText(Path.Combine(srcDir, "README.md"), "# API Docs\n\nHeader marker.\n");
+        var xmlPath = Path.Combine(tempDir.Path, "GreetAsm.xml");
+        File.WriteAllText(xmlPath, DocXml);
+
+        var (exitCode, _, stderr) = RunCli(tempDir.Path, new[] { $"--sourcedir={srcDir}", $"--targetdir={outDir}", $"--inputfile={xmlPath}" }, null);
+
+        Assert.Equal(0, exitCode);
+        var md = File.ReadAllText(Path.Combine(outDir, "README.md"));
+        Assert.Contains("Header marker.", md);
+        Assert.Contains("## Type Greeting", md);
+        Assert.DoesNotContain("Exception", stderr);
+    }
+
+    [Fact]
+    public void YamlSchema_WritesJsonAndYaml() {
+        using var tempDir = new TempDirectory();
+
+        var (jsonExit, jsonOut, jsonErr) = RunCli(tempDir.Path, new[] { "--ymlschema" }, null);
+        Assert.Equal(0, jsonExit);
+        Assert.Contains("\"$schema\"", jsonOut);
+        Assert.Contains("assembly-names", jsonOut);
+        Assert.Contains("unexpected-tag-action", jsonOut);
+
+        var (yamlExit, yamlOut, yamlErr) = RunCli(tempDir.Path, new[] { "--ymlschema", "--schemaformat=yaml" }, null);
+        Assert.Equal(0, yamlExit);
+        Assert.Contains("$schema:", yamlOut);
+        Assert.Contains("assembly-names:", yamlOut);
+        Assert.Contains("unexpected-tag-action:", yamlOut);
+    }
+
+    [Fact]
+    public void YamlSchema_InvalidFormat_WritesError() {
+        using var tempDir = new TempDirectory();
+
+        var (exitCode, stdout, stderr) = RunCli(tempDir.Path, new[] { "--ymlschema", "--schemaformat=toml" }, null);
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains("invalid --schemaformat", stderr);
+    }
+
     static (int ExitCode, string StdOut, string StdErr) RunCli(string workingDir, string[] args, string stdin) {
         var cliDll = Path.Combine(AppContext.BaseDirectory, "xmldocdowner.dll");
         Assert.True(File.Exists(cliDll), $"CLI assembly not found at {cliDll}");
