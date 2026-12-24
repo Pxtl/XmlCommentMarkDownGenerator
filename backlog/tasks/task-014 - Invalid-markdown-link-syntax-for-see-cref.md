@@ -1,10 +1,10 @@
 ---
 id: TASK-014
 title: Invalid markdown link syntax for see cref
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-23T03:15:26Z'
-updated_date: '2026-12-23T03:16:59Z'
+updated_date: '2026-12-24T08:05:56Z'
 labels: []
 dependencies:
   - TASK-010
@@ -68,7 +68,26 @@ Would you accept a PR that generates universally working markdown fora a doc com
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 build succeeds without warnings
-- [ ] #2 automated test coverage of new functionality
-- [ ] #3 automated tests pass
+- [x] #1 build succeeds without warnings
+- [x] #2 automated test coverage of new functionality
+- [x] #3 automated tests pass
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Replaced the invalid wikilinks with standard markdown anchor links.
+
+- seePage: `[label](#anchor)`; label is inner text or, when absent, the last dot-segment of the cref.
+- seeAnchor: `[label](#anchor)`; `!:#` prefix stripped, anchor lowercased; label is inner text or the anchor when absent.
+- exception: `[name](#anchor): body`.
+- New XmlToMarkDown helpers: LastDotSegment, ToHeadingAnchor (GitHub-style: lowercase, spaces to hyphens, other punctuation dropped), MemberCrefAnchor.
+- MemberCrefAnchor: same-assembly crefs reuse the ExtractNameAndBodyFromMember heading logic; cross-assembly targets strip the target namespace (assumes the namespace == assembly convention the heading renderer already relies on).
+- CLI single-mode E2E verified: emitted links match the rendered headings (e.g. `M:TestAssembly.Foo.Bar(System.String)` -> `#method-foobarsystemstring`).
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+`see`/`seeAnchor`/`exception` now emit standard markdown anchor links that resolve to generated headings; cross-assembly crefs link by name only (namespace == assembly convention).
+<!-- SECTION:FINAL_SUMMARY:END -->
