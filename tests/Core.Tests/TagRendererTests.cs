@@ -124,6 +124,29 @@ public class TagRendererTests {
     }
 
     [Fact]
+    public void MultipleTypeParams_ShareSingleTable() {
+        var xml = "<member name='M:TestAssembly.Foo.Bar(T,U)'><typeparam name='T'>The first type.</typeparam>\n  <typeparam name='U'>The second type.</typeparam></member>";
+        var result = Md(xml);
+        Assert.Equal(
+            "#### Method Foo.Bar(T,U)\n\n"
+            + "|Name | Description |\n|-----|------|\n|T: |The first type.|\n|U: |The second type.|\n\n---\n",
+            result);
+    }
+
+    [Fact]
+    public void TypeParamsThenParams_RenderTwoTablesSeparatedByBlankLine() {
+        //issue #18: the param table must not be glued to the typeparam table.
+        var xml = "<member name='M:TestAssembly.Foo.Bar(T)'><typeparam name='T'>The type.</typeparam>\n  <param name='x'>The x param.</param></member>";
+        var result = Md(xml);
+        Assert.Equal(
+            "#### Method Foo.Bar(T)\n\n"
+            + "|Name | Description |\n|-----|------|\n|T: |The type.|\n"
+            + "\n"
+            + "|Name | Description |\n|-----|------|\n|x: |The x param.|\n\n---\n",
+            result);
+    }
+
+    [Fact]
     public void Remarks_RendersBlockquote() {
         var result = Md("<remarks>Extra note.</remarks>");
         Assert.Contains(">Extra note.", result);
