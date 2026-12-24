@@ -82,12 +82,21 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 (x, context) => new[] { x.Attribute("lang")?.Value ?? "", x.Value.ToCodeBlock() }
             ),
             ["seePage"] = new TagRenderer(
-                "[[{1}|{0}]]",
-                (x, context) => XmlToMarkdown.ExtractNameAndBody("cref", x, context)
+                "[{0}](#{1})",
+                (x, context) => {
+                    var cref = x.Attribute("cref")?.Value ?? "";
+                    var label = x.Nodes().ToMarkDown(context).Trim();
+                    return new[] { label.Length > 0 ? label : XmlToMarkdown.LastDotSegment(cref), XmlToMarkdown.MemberCrefAnchor(cref, context) };
+                }
             ),
             ["seeAnchor"] = new TagRenderer(
-                "[{1}]({0})]",
-                (x, context) => { var xx = XmlToMarkdown.ExtractNameAndBody("cref", x, context); xx[0] = xx[0].ToLower(); return xx; }
+                "[{0}](#{1})",
+                (x, context) => {
+                    var cref = x.Attribute("cref")?.Value ?? "";
+                    var anchor = cref.StartsWith("!:#") ? cref.Substring(3) : cref;
+                    var label = x.Nodes().ToMarkDown(context).Trim();
+                    return new[] { label.Length > 0 ? label : anchor, anchor.ToLowerInvariant() };
+                }
             ),
             ["firstparam"] = new TagRenderer(
                 "|Name | Description |\n|-----|------|\n|{0}: |{1}|\n",
@@ -110,8 +119,11 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 (x, context) => XmlToMarkdown.ExtractNameAndBody("name", x, context)
             ),
             ["exception"] = new TagRenderer(
-                "[[{0}|{0}]]: {1}\n\n",
-                (x, context) => XmlToMarkdown.ExtractNameAndBody("cref", x, context)
+                "[{0}](#{1}): {2}\n\n",
+                (x, context) => {
+                    var cref = x.Attribute("cref")?.Value ?? "";
+                    return new[] { XmlToMarkdown.LastDotSegment(cref), XmlToMarkdown.MemberCrefAnchor(cref, context), x.Nodes().ToMarkDown(context).Trim() };
+                }
             ),
             ["returns"] = new TagRenderer(
                 "**Returns**: {0}\n\n",
