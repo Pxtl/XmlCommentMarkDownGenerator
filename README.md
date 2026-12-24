@@ -123,14 +123,13 @@ The MSBuild target honors two MSBuild properties, which your project may set
 for markdown header documents and where it writes generated markdown:
 
 - `SourceDocumentDirPath`: the directory searched for markdown header
-  documents.  Defaults to the project directory.
+  documents.  Defaults to `$(MSBuildProjectDirectory)`.
 - `TargetDocumentDirPath`: the directory where generated markdown files are
-  written.  Defaults to a `docs` directory under `$(SolutionDir)` when
-  building from a solution, otherwise under the parent of the project
-directory.
+  written.  Defaults to `$(SolutionDir)/docs` when building from a solution,
+  otherwise `$(MSBuildProjectDirectory)/../docs`.
 
 Rooted values are used as-is; relative values are resolved against the project
-directory.
+directory (`$(MSBuildProjectDirectory)`).
 
 If you wish to manually customize your proj files for msbuild, you can feed more
 complicated targets into the MSBuild processor.
