@@ -28,8 +28,9 @@ public class TestMerges {
 
         var task = new GenerateMarkdown {
             BuildEngine = buildEngine,
-            SourceDocumentDirPath = new TaskItem(inputDocs),
-            TargetDocumentDirPath = new TaskItem(outputDocs),
+            SourceDocumentDirPath = inputDocs,
+            TargetDocumentDirPath = outputDocs,
+            MSBuildProjectDirectory = tempDir.Path,
             InputXml = new ITaskItem[] { new TaskItem(xmlFileName) }
         };
 
@@ -61,8 +62,9 @@ public class TestMerges {
 
         var task = new GenerateMarkdown {
             BuildEngine = buildEngine,
-            SourceDocumentDirPath = new TaskItem(inputDocs),
-            TargetDocumentDirPath = new TaskItem(outputDocs),
+            SourceDocumentDirPath = inputDocs,
+            TargetDocumentDirPath = outputDocs,
+            MSBuildProjectDirectory = tempDir.Path,
             InputXml = new ITaskItem[] { new TaskItem(alteredPath) },
             UnexpectedTagAction = nameof(UnexpectedTagActionEnum.Accept)
         };
@@ -90,8 +92,9 @@ public class TestMerges {
 
         var task = new GenerateMarkdown {
             BuildEngine = buildEngine,
-            SourceDocumentDirPath = new TaskItem(inputDocs),
-            TargetDocumentDirPath = new TaskItem(outputDocs),
+            SourceDocumentDirPath = inputDocs,
+            TargetDocumentDirPath = outputDocs,
+            MSBuildProjectDirectory = tempDir.Path,
             InputXml = new ITaskItem[] { new TaskItem(alteredPath) },
             UnexpectedTagAction = nameof(UnexpectedTagActionEnum.Error)
         };

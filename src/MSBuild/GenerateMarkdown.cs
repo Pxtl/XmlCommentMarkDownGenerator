@@ -25,18 +25,37 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         public ITaskItem[] InputXml { get; set; }
 
         /// <summary>
-        /// DocumentationPath is the top level directory in which 
-        /// generated markdown files are created.
+        /// The top level directory in which generated markdown files are
+        /// created.  May be null or empty to use the default (a <c>docs</c>
+        /// directory under <see cref="SolutionDir"/>, or under the project's
+        /// parent directory).  Rooted values are used as-is; relative values
+        /// are resolved against <see cref="MSBuildProjectDirectory"/>.
         /// </summary>
-        [Required]
-        public ITaskItem TargetDocumentDirPath { get; set; }
+        public string TargetDocumentDirPath { get; set; }
 
         /// <summary>
-        /// SourceDocumentDirPath is the top level directory in which to search
-        /// for markdown header files.
+        /// The top level directory in which to search for markdown header
+        /// files.  May be null or empty to use the default
+        /// (<see cref="MSBuildProjectDirectory"/>).  Rooted values are used
+        /// as-is; relative values are resolved against
+        /// <see cref="MSBuildProjectDirectory"/>.
+        /// </summary>
+        public string SourceDocumentDirPath { get; set; }
+
+        /// <summary>
+        /// The directory containing the project being built
+        /// (<c>$(MSBuildProjectDirectory)</c>).  Used to resolve relative
+        /// directory values and the default directories.
         /// </summary>
         [Required]
-        public ITaskItem SourceDocumentDirPath { get; set; }
+        public string MSBuildProjectDirectory { get; set; }
+
+        /// <summary>
+        /// The solution directory (<c>$(SolutionDir)</c>).  MSBuild sets
+        /// this to the literal sentinel <c>*Undefined*</c> when not building
+        /// from a solution; that sentinel and empty are treated as unset.
+        /// </summary>
+        public string SolutionDir { get; set; }
 
         /// <summary>
         /// Action to take when an unexpected tag is found.  One of
@@ -74,6 +93,36 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
 
         private UnexpectedTagActionEnum _unexpectedTagAction = UnexpectedTagActionEnum.Error;
 
+        private const string UndefinedSolutionDir = "*Undefined*";
+
+        /// <summary>
+        /// Resolves a user-provided document directory.  Empty values return
+        /// <paramref name="defaultDir"/>; rooted values are returned as-is;
+        /// relative values are resolved against
+        /// <paramref name="projectDirectory"/>.
+        /// </summary>
+        public static string ResolveDocumentDir(string userValue, string projectDirectory, string defaultDir) {
+            if (string.IsNullOrWhiteSpace(userValue)) {
+                return Path.GetFullPath(defaultDir);
+            }
+
+            var resolved = Path.IsPathRooted(userValue) ? userValue : Path.Combine(projectDirectory, userValue);
+            return Path.GetFullPath(resolved);
+        }
+
+        /// <summary>
+        /// The default target document directory: a <c>docs</c> directory
+        /// under <paramref name="solutionDir"/> when it is set (and is not
+        /// MSBuild's <c>*Undefined*</c> sentinel), otherwise a <c>docs</c>
+        /// directory under the parent of <paramref name="projectDirectory"/>.
+        /// </summary>
+        public static string GetDefaultTargetDocumentDir(string projectDirectory, string solutionDir) {
+            var docsRoot = string.IsNullOrWhiteSpace(solutionDir) || solutionDir == UndefinedSolutionDir
+                ? Path.GetFullPath(Path.Combine(projectDirectory, ".."))
+                : solutionDir;
+            return Path.GetFullPath(Path.Combine(docsRoot, "docs"));
+        }
+
         /// <summary>
         /// Runs the task as configured
         /// </summary>
@@ -84,22 +133,28 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
                 return false;
             }
 
-            if (File.Exists(TargetDocumentDirPath.ItemSpec)) {
+            var sourceDocumentDir = ResolveDocumentDir(SourceDocumentDirPath, MSBuildProjectDirectory, MSBuildProjectDirectory);
+            var targetDocumentDir = ResolveDocumentDir(
+                TargetDocumentDirPath,
+                MSBuildProjectDirectory,
+                GetDefaultTargetDocumentDir(MSBuildProjectDirectory, SolutionDir));
+
+            if (File.Exists(targetDocumentDir)) {
                 Log.LogError($"{nameof(TargetDocumentDirPath)} must be a directory, not a file.");
                 return false;
             }
 
-            if (File.Exists(SourceDocumentDirPath.ItemSpec)) {
+            if (File.Exists(sourceDocumentDir)) {
                 Log.LogError($"{nameof(SourceDocumentDirPath)} must be a directory, not a file.");
                 return false;
             }
 
-            if (!Directory.Exists(SourceDocumentDirPath.ItemSpec)) {
+            if (!Directory.Exists(sourceDocumentDir)) {
                 Log.LogError($"{nameof(SourceDocumentDirPath)} directory does not exist.");
                 return false;
             }
 
-            var markdownSourceDocuments = Directory.EnumerateFiles(SourceDocumentDirPath.ItemSpec, "*.md")
+            var markdownSourceDocuments = Directory.EnumerateFiles(sourceDocumentDir, "*.md")
                 .Select(f => GetSourceDocument(f))
                 .ToList();
 
@@ -154,7 +209,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
             }
 
             try {
-                GenerateFiles(sourceDocumentsToExecute);
+                GenerateFiles(sourceDocumentsToExecute, targetDocumentDir);
                 return true;
             } catch (Exception ex) {
                 LoggedException = ex;
@@ -232,12 +287,12 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
         /// </summary>
         public Exception LoggedException { get; set; }
 
-        private void GenerateFiles(IEnumerable<TransformationInput> inputs) {
+        private void GenerateFiles(IEnumerable<TransformationInput> inputs, string targetDocumentDir) {
             var groupedInputs = inputs.GroupBy(input => input.RelativeOutputPath, StringComparer.OrdinalIgnoreCase);
 
             foreach (var inputGroup in groupedInputs) {
                 var relativeOutputPath = inputGroup.Key;
-                var fullOutputPath = Path.Combine(TargetDocumentDirPath.ItemSpec, relativeOutputPath);
+                var fullOutputPath = Path.Combine(targetDocumentDir, relativeOutputPath);
                 Directory.CreateDirectory(Path.GetDirectoryName(fullOutputPath));
 
                 var inputsForOutput = inputGroup.OrderBy(i => i.MergeSequence, CrudeNaturalSort.Instance);

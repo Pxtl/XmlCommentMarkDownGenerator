@@ -23,6 +23,7 @@ public class MsBuildTaskHostTests {
       InputXml=""{Path.Combine(tempDir.Path, "Go.xml")}""
       SourceDocumentDirPath=""{tempDir.Path}""
       TargetDocumentDirPath=""{Path.Combine(tempDir.Path, "Out")}""
+      MSBuildProjectDirectory=""{tempDir.Path}""
       UnexpectedTagAction=""Bogus"" />
   </Target>
 </Project>

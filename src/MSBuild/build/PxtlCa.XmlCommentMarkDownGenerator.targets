@@ -5,10 +5,18 @@
     AssemblyFile="$(MSBuildThisFileDirectory)..\tools\PxtlCa.XmlCommentMarkDownGenerator.MSBuild.dll" />
 
   <!--
-    Runs after every Build target execution.  Named uniquely (not "AfterBuild")
-    because the .NET SDK reserves the name "AfterBuild" (Microsoft.Common.CurrentVersion.targets)
-    and a same-named target here is either shadowed by the SDK's empty hook or
-    shadows it inconsistently depending on evaluation context.
+    Where the generator reads markdown headers from and writes output to is
+    controlled by the SourceDocumentDirPath and TargetDocumentDirPath MSBuild
+    properties, which your project may set (in a project file or on the
+    command line).
+
+    Unset values default to the project directory (source) and a docs
+    directory under $(SolutionDir), or under the project's parent directory
+    when not building from a solution (target).  Rooted user values are used
+    as-is; relative user values are resolved against the project directory.
+    All of that resolution happens in the GenerateMarkdown task; this file
+    just passes the raw property values and MSBuild's own
+    $(MSBuildProjectDirectory) and $(SolutionDir) through to it.
   -->
   <Target Name="PxtlCaXmlCommentMarkDownGeneratorAfterBuild" AfterTargets="Build">
     <PropertyGroup>
@@ -20,8 +28,10 @@
     <GenerateMarkdown
       Condition="Exists('$(XCMGXmlFile)')"
       InputXml="$(XCMGXmlFile)"
-      SourceDocumentDirPath="$(MSBuildProjectDirectory)"
-      TargetDocumentDirPath="$(MSBuildProjectDirectory)\..\docs"
+      SourceDocumentDirPath="$(SourceDocumentDirPath)"
+      TargetDocumentDirPath="$(TargetDocumentDirPath)"
+      MSBuildProjectDirectory="$(MSBuildProjectDirectory)"
+      SolutionDir="$(SolutionDir)"
       UnexpectedTagAction="Warn"
     />
   </Target>
