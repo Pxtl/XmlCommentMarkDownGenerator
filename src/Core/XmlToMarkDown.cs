@@ -49,7 +49,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
         /// Read an xml documentation file, optionally filter its members by
         /// namespace, and convert it to markdown.
         /// </summary>
-        public static string RenderXmlFile(string xmlPath, ConversionContext context, IEnumerable<string> namespaces = null) {
+        public static string ToMarkDown(string xmlPath, ConversionContext context, IEnumerable<string> namespaces = null) {
             var xml = File.ReadAllText(xmlPath);
             var doc = ParsePreservingWhitespace(xml);
             FilterMembersByNamespace(doc, namespaces);
@@ -71,7 +71,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
             }
             foreach (var member in doc.Descendants("member").ToList()) {
                 var name = member.Attribute("name")?.Value;
-                if (name == null || set.Contains(MemberNamespace(name))) {
+                if (name == null || set.Contains(GetMemberNamespace(name))) {
                     continue;
                 }
                 member.Remove();
@@ -83,8 +83,8 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
         /// (eg. "M:NS.Type.M(int)" -&gt; "NS").  Members with no namespace
         /// return the empty string.
         /// </summary>
-        public static string MemberNamespace(string memberName) {
-            var body = memberName;
+        public static string GetMemberNamespace(string xmlDocMemberName) {
+            var body = xmlDocMemberName;
             var colon = body.IndexOf(':');
             if (colon >= 0) {
                 body = body.Substring(colon + 1);

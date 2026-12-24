@@ -1,85 +1,101 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Schema;
+using Newtonsoft.Json.Schema.Generation;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator {
     /// <summary>
-    /// Generates the JSON/YAML schema for <see cref="YamlFrontmatter"/>,
-    /// reflected from its <see cref="YamlMemberAttribute"/> properties.
+    /// Generates the JSON/YAML schema for <see cref="YamlFrontmatter"/>.
+    /// The schema structure is generated from the class by
+    /// <see cref="JSchemaGenerator"/>; only the property key names,
+    /// descriptions, and document metadata are adjusted here.
     /// </summary>
     public static class YamlFrontmatterSchema {
+        private const string SchemaId = "https://json-schema.org/draft/2020-12/schema";
+
+        /// <summary>
+        /// Properties of <see cref="YamlFrontmatter"/> that are not read
+        /// from the frontmatter itself and so are not part of the schema.
+        /// </summary>
+        private static readonly string[] IgnoredProperties = {
+            nameof(YamlFrontmatter.UnexpectedTagActionAsEnum),
+        };
+
+        private static readonly Dictionary<string, string> Descriptions = new() {
+            ["AssemblyNames"] = "List of assembly names (input xml file names without extension).  When non-empty, this header applies only to input xml files whose name is in the list.",
+            ["MergeSequence"] = "Order in which this header document is merged when multiple documents target the same output file.  Ordered with a natural (numeric) sort.",
+            ["Namespaces"] = "List of namespaces.  When non-empty, only members from the listed namespaces are included in the generated markdown.",
+            ["OutputFilePath"] = "Path of the generated output file, relative to the target document directory.  Defaults to the header document file name with a .md extension.",
+            ["UnexpectedTagAction"] = "Action to take when an unexpected xml tag is found: Error, Warn, or Accept (case-insensitive).  Defaults to Error.",
+        };
+
         /// <summary>
         /// The schema as a JSON document.
         /// </summary>
         public static string GetJsonSchema() {
-            var sb = new StringBuilder();
-            sb.AppendLine("{");
-            sb.AppendLine("  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",");
-            sb.AppendLine("  \"title\": \"YamlFrontmatter\",");
-            sb.AppendLine("  \"description\": \"Schema for the YAML frontmatter of xmldocdowner markdown header documents.\",");
-            sb.AppendLine("  \"type\": \"object\",");
-            sb.AppendLine("  \"properties\": {");
-            foreach (var prop in GetProperties()) {
-                sb.AppendLine($"    \"{prop.Name}\": {{");
-                sb.AppendLine($"      \"type\": \"{prop.Type}\",");
-                sb.AppendLine($"      \"description\": \"{prop.Description}\"");
-                sb.Append(prop.IsLast ? "    }" : "    },");
-                sb.AppendLine();
-            }
-            sb.AppendLine("  }");
-            sb.AppendLine("}");
-            return sb.ToString();
+            return SchemaToken().ToString(Formatting.Indented);
         }
 
         /// <summary>
         /// The schema as a YAML document.
         /// </summary>
         public static string GetYamlSchema() {
-            var sb = new StringBuilder();
-            sb.AppendLine("$schema: \"https://json-schema.org/draft/2020-12/schema\"");
-            sb.AppendLine("title: \"YamlFrontmatter\"");
-            sb.AppendLine("description: \"Schema for the YAML frontmatter of xmldocdowner markdown header documents.\"");
-            sb.AppendLine("type: \"object\"");
-            sb.AppendLine("properties:");
-            foreach (var prop in GetProperties()) {
-                sb.AppendLine($"  {prop.Name}:");
-                sb.AppendLine($"    type: \"{prop.Type}\"");
-                sb.AppendLine($"    description: \"{prop.Description}\"");
-            }
-            return sb.ToString();
+            return new SerializerBuilder().Build().Serialize(ToPlainObject(SchemaToken()));
         }
 
-        static readonly Dictionary<string, string> Descriptions = new() {
-            ["UnexpectedTagAction"] = "Action to take when an unexpected xml tag is found: Error, Warn, or Accept (case-insensitive).  Defaults to Error.",
-            ["MergeSequence"] = "Order in which this header document is merged when multiple documents target the same output file.  Ordered with a natural (numeric) sort.",
-            ["AssemblyNames"] = "Comma-separated list of assembly names (input xml file names without extension).  When non-empty, this header applies only to input xml files whose name is in the list.",
-            ["Namespaces"] = "Comma-separated list of namespaces.  When non-empty, only members from the listed namespaces are included in the generated markdown.",
-            ["OutputFilePath"] = "Path of the generated output file, relative to the target document directory.  Defaults to the header document file name with a .md extension.",
-        };
-
-        static List<(string Name, string Type, string Description, bool IsLast)> GetProperties() {
-            var namingConvention = HyphenatedNamingConvention.Instance;
-            var props = typeof(YamlFrontmatter)
-                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.GetCustomAttribute<YamlMemberAttribute>() != null)
-                .Select(p => {
-                    var attr = (YamlMemberAttribute)p.GetCustomAttribute<YamlMemberAttribute>();
-                    var name = namingConvention.Apply(attr.Alias);
-                    var type = p.PropertyType == typeof(string) ? "string" : p.PropertyType == typeof(int) ? "integer" : "string";
-                    var description = Descriptions[p.Name];
-                    return (Name: name, Type: type, Description: description, IsLast: false);
-                })
-                .OrderBy(p => p.Name)
-                .ToList();
-            if (props.Count > 0) {
-                var last = props[props.Count - 1];
-                props[props.Count - 1] = (last.Name, last.Type, last.Description, true);
+        /// <summary>
+        /// Converts a <see cref="JToken"/> to plain .NET objects (dictionaries,
+        /// lists, strings) suitable for serialization by YamlDotNet.
+        /// </summary>
+        private static object ToPlainObject(JToken token) {
+            switch (token.Type) {
+                case JTokenType.Object:
+                    var dictionary = new Dictionary<string, object>();
+                    foreach (var property in ((JObject)token).Properties()) {
+                        dictionary[property.Name] = ToPlainObject(property.Value);
+                    }
+                    return dictionary;
+                case JTokenType.Array:
+                    var list = new List<object>();
+                    foreach (var item in (JArray)token) {
+                        list.Add(ToPlainObject(item));
+                    }
+                    return list;
+                case JTokenType.String:
+                    return token.ToString();
+                case JTokenType.Null:
+                    return null;
+                default:
+                    return token.ToString();
             }
-            return props;
+        }
+
+        private static JToken SchemaToken() {
+            var namingConvention = HyphenatedNamingConvention.Instance;
+            var generator = new JSchemaGenerator { DefaultRequired = Required.Default };
+            var schema = generator.Generate(typeof(YamlFrontmatter));
+            var obj = (JObject)JToken.FromObject(schema);
+            var properties = (JObject)obj["properties"];
+            var renamed = new JObject();
+            foreach (var prop in properties.Properties()
+                    .Where(p => !IgnoredProperties.Contains(p.Name))
+                    .OrderBy(p => namingConvention.Apply(p.Name), StringComparer.Ordinal)) {
+                var value = (JObject)prop.Value;
+                if (Descriptions.TryGetValue(prop.Name, out var description)) {
+                    value["description"] = description;
+                }
+                renamed[namingConvention.Apply(prop.Name)] = value;
+            }
+            obj["properties"] = renamed;
+            obj["$schema"] = SchemaId;
+            obj["title"] = "YamlFrontmatter";
+            obj["description"] = "Schema for the YAML frontmatter of xmldocdowner markdown header documents.";
+            return obj;
         }
     }
 }

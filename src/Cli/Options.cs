@@ -25,10 +25,10 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
         [Option("targetdir", HelpText = "Directory in which generated output files are written (required with --sourcedir).")]
         public string TargetDir { get; set; }
 
-        [Option("ymlschema", HelpText = "Print the frontmatter schema (in --schemaformat, default json) and exit.")]
+        [Option("yamlschema", HelpText = "Print the frontmatter schema (in --schemaformat, default json) and exit.")]
         public bool YamlSchema { get; set; }
 
-        [Option("schemaformat", HelpText = "Schema format for --ymlschema: json (default) or yaml.")]
+        [Option("schemaformat", HelpText = "Schema format for --yamlschema: json (default) or yaml.")]
         public string SchemaFormat { get; set; }
 
         [Option('h', "help", HelpText = "Display this help screen.")]

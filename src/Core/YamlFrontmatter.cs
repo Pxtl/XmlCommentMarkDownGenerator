@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using YamlDotNet.Serialization;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator {
@@ -16,19 +15,19 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
         public int MergeSequence { get; set; }
 
         /// <summary>
-        /// Comma-separated list of assembly names (input xml file names without
-        /// extension).  When non-empty, this header document applies only to
-        /// input xml files whose name is in the list.
+        /// List of assembly names (input xml file names without extension).
+        /// When non-empty, this header document applies only to input xml
+        /// files whose name is in the list.
         /// </summary>
         [YamlMember(Alias = nameof(AssemblyNames), ApplyNamingConventions = true)]
-        public string AssemblyNames { get; set; }
+        public List<string> AssemblyNames { get; set; } = new List<string>();
 
         /// <summary>
-        /// Comma-separated list of namespaces.  When non-empty, only members
-        /// from the listed namespaces are included in the generated markdown.
+        /// List of namespaces.  When non-empty, only members from the listed
+        /// namespaces are included in the generated markdown.
         /// </summary>
         [YamlMember(Alias = nameof(Namespaces), ApplyNamingConventions = true)]
-        public string Namespaces { get; set; }
+        public List<string> Namespaces { get; set; } = new List<string>();
 
         /// <summary>
         /// The path of the output file for this header document, relative to
@@ -56,34 +55,13 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
             }
         }
 
-        [YamlIgnore]
-        public IReadOnlyList<string> AssemblyNameList {
-            get { return SplitCsv(AssemblyNames); }
-        }
-
-        [YamlIgnore]
-        public IReadOnlyList<string> NamespaceList {
-            get { return SplitCsv(Namespaces); }
-        }
-
         /// <summary>
         /// true when this header document applies to the given assembly name.
         /// An empty <see cref="AssemblyNames"/> applies to all assemblies.
         /// </summary>
         public bool MatchesAssemblyName(string assemblyName) {
-            var names = AssemblyNameList;
+            var names = AssemblyNames;
             return names.Count == 0 || names.Contains(assemblyName);
-        }
-
-        /// <summary>
-        /// Splits a comma-separated list value into trimmed, non-empty items.
-        /// </summary>
-        internal static List<string> SplitCsv(string value) {
-            return (value ?? string.Empty)
-                .Split(',')
-                .Select(s => s.Trim())
-                .Where(s => s.Length > 0)
-                .ToList();
         }
     }
 }

@@ -32,10 +32,10 @@ Usage: xmldocdowner -i InputFileName.xml -o OutputFileName.md
   --targetdir         Directory in which generated output files are written
                       (required with --sourcedir).
 
-  --ymlschema         Print the frontmatter schema (in --schemaformat,
+  --yamlschema        Print the frontmatter schema (in --schemaformat,
                       default json) and exit.
 
-  --schemaformat      Schema format for --ymlschema: json (default) or yaml.
+  --schemaformat      Schema format for --yamlschema: json (default) or yaml.
 
   --help              Display this help screen.
 ```
@@ -117,15 +117,17 @@ For more precise control, you can modify your header file with a YAML header blo
 unexpected-tag-action: warn
 output-file-path: myApplicationNameChanged.lib.md
 merge-sequence: 1
-assembly-names: myApplication.Lib
-namespaces: MyCompany.MyApp
+assembly-names:
+  - myApplication.Lib
+namespaces:
+  - MyCompany.MyApp
 ---
 ```
 
 This would be followed by normal MarkDown text. Note that the YAML parser
 requires the three dashes to be the very first line in the file.  Keys are
-hyphenated and case-sensitive; `xmldocdowner --ymlschema` prints a JSON (or
-`--ymlschema --schemaformat yaml` a YAML) schema of the block for editor
+hyphenated and case-sensitive; `xmldocdowner --yamlschema` prints a JSON (or
+`--yamlschema --schemaformat yaml` a YAML) schema of the block for editor
 completion.
 
 - **unexpected-tag-action**: `error`, `warn`, or `accept` (case-insensitive).
@@ -136,18 +138,17 @@ completion.
   Defaults to the header document's file name with a .md extension.
 - **merge-sequence**: If merging multiple files into the same output file, this
   entry will be used to order them using a crude natural sort.
-- **assembly-names**: comma-separated list of input xml file names (without
-  extension).  When non-empty, this header only merges with the listed input
-  files.
-- **namespaces**: comma-separated list of namespaces.  When non-empty, only
-  members from the listed namespaces are included in the generated markdown.
+- **assembly-names**: list of input xml file names (without extension).  When
+  non-empty, this header only merges with the listed input files.
+- **namespaces**: list of namespaces.  When non-empty, only members from the
+  listed namespaces are included in the generated markdown.
 
 Note that the merge sequence is meaningless in typical workflow - each project
 generates one XML files, and each executes the markdown generator separately.
 
 ### MSBuild Options and Merging Multiple Files
 
-The MSBuild target honors two MSBuild properties, which your project may set
+The MSBuild target honors three MSBuild properties, which your project may set
 (in a project file or on the command line) to control where the generator looks
 for markdown header documents and where it writes generated markdown:
 
@@ -156,6 +157,10 @@ for markdown header documents and where it writes generated markdown:
 - `TargetDocumentDirPath`: the directory where generated markdown files are
   written.  Defaults to `$(SolutionDir)/docs` when building from a solution,
   otherwise `$(MSBuildProjectDirectory)/../docs`.
+- `Namespaces`: semicolon-separated list of namespaces to filter members by,
+  applied when a header document's frontmatter does not specify its own
+  namespaces.  Empty (the default) applies no namespace filtering unless the
+  frontmatter specifies namespaces.
 
 Rooted values are used as-is; relative values are resolved against the project
 directory (`$(MSBuildProjectDirectory)`).

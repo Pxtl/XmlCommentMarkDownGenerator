@@ -58,7 +58,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
         /// </summary>
         public IEnumerable<string> NamespaceFilter {
             get {
-                var list = this.Frontmatter?.NamespaceList;
+                var list = this.Frontmatter?.Namespaces;
                 return list == null || list.Count == 0 ? null : list;
             }
         }

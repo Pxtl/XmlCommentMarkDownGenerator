@@ -99,13 +99,13 @@ public class CliProcessTests {
     public void YamlSchema_WritesJsonAndYaml() {
         using var tempDir = new TempDirectory();
 
-        var (jsonExit, jsonOut, jsonErr) = RunCli(tempDir.Path, new[] { "--ymlschema" }, null);
+        var (jsonExit, jsonOut, jsonErr) = RunCli(tempDir.Path, new[] { "--yamlschema" }, null);
         Assert.Equal(0, jsonExit);
         Assert.Contains("\"$schema\"", jsonOut);
         Assert.Contains("assembly-names", jsonOut);
         Assert.Contains("unexpected-tag-action", jsonOut);
 
-        var (yamlExit, yamlOut, yamlErr) = RunCli(tempDir.Path, new[] { "--ymlschema", "--schemaformat=yaml" }, null);
+        var (yamlExit, yamlOut, yamlErr) = RunCli(tempDir.Path, new[] { "--yamlschema", "--schemaformat=yaml" }, null);
         Assert.Equal(0, yamlExit);
         Assert.Contains("$schema:", yamlOut);
         Assert.Contains("assembly-names:", yamlOut);
@@ -116,7 +116,7 @@ public class CliProcessTests {
     public void YamlSchema_InvalidFormat_WritesError() {
         using var tempDir = new TempDirectory();
 
-        var (exitCode, stdout, stderr) = RunCli(tempDir.Path, new[] { "--ymlschema", "--schemaformat=toml" }, null);
+        var (exitCode, stdout, stderr) = RunCli(tempDir.Path, new[] { "--yamlschema", "--schemaformat=toml" }, null);
 
         Assert.Equal(0, exitCode);
         Assert.Contains("invalid --schemaformat", stderr);

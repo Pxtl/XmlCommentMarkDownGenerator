@@ -83,6 +83,14 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
             }
         }
 
+        /// <summary>
+        /// The namespaces to filter members by, when a header document's
+        /// frontmatter does not specify its own namespaces.  Semicolon
+        /// separated.  When empty, no namespace filtering is applied unless
+        /// the frontmatter specifies namespaces.
+        /// </summary>
+        public ITaskItem[] Namespaces { get; set; }
+
         private UnexpectedTagActionEnum _unexpectedTagAction = UnexpectedTagActionEnum.Error;
 
         private const string UndefinedSolutionDir = "*Undefined*";
@@ -150,10 +158,16 @@ namespace PxtlCa.XmlCommentMarkDownGenerator.MSBuild {
                 .Select(f => SourceDocument.Load(f))
                 .ToList();
             var inputXmlPaths = InputXml.Select(item => item.ItemSpec).ToList();
+            var defaultNamespaces = Namespaces == null
+                ? null
+                : Namespaces
+                    .Select(item => item.ItemSpec)
+                    .Where(item => !string.IsNullOrWhiteSpace(item))
+                    .ToList();
             try {
                 var warningLogger = new BuildMessageWarningLogger(Log);
                 foreach (var group in MarkdownMerger.Plan(markdownSourceDocuments, inputXmlPaths)) {
-                    MarkdownMerger.Write(group, targetDocumentDir, warningLogger, _unexpectedTagAction);
+                    MarkdownMerger.Write(group, targetDocumentDir, warningLogger, _unexpectedTagAction, defaultNamespaces);
                 }
                 return true;
             } catch (Exception ex) {

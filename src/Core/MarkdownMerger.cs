@@ -5,36 +5,6 @@ using System.Linq;
 
 namespace PxtlCa.XmlCommentMarkDownGenerator {
     /// <summary>
-    /// A header document paired with the input xml files it applies to.
-    /// </summary>
-    public class MergeEntry {
-        /// <summary>
-        /// The markdown header document.
-        /// </summary>
-        public SourceDocument Header { get; set; }
-
-        /// <summary>
-        /// The input xml file paths this header applies to.
-        /// </summary>
-        public IReadOnlyList<string> XmlPaths { get; set; }
-    }
-
-    /// <summary>
-    /// The header documents merged into a single output file, in merge order.
-    /// </summary>
-    public class MergeGroup {
-        /// <summary>
-        /// Path of the output file, relative to the target document directory.
-        /// </summary>
-        public string RelativeOutputPath { get; set; }
-
-        /// <summary>
-        /// The header documents merged into this output file, in order.
-        /// </summary>
-        public IReadOnlyList<MergeEntry> Entries { get; set; }
-    }
-
-    /// <summary>
     /// Plans and writes markdown merge output: markdown header documents
     /// merged with markdown generated from xml documentation files.
     /// </summary>
@@ -110,11 +80,17 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
         /// Write one merge group's output file under
         /// <paramref name="targetDocumentDir"/>.
         /// </summary>
+        /// <param name="group">the merge group to write</param>
+        /// <param name="targetDocumentDir">the directory to write the output file under</param>
+        /// <param name="warningLogger">where warnings are logged</param>
+        /// <param name="defaultUnexpectedTagAction">the unexpected tag action to use when the frontmatter does not specify one</param>
+        /// <param name="defaultNamespaces">the namespace filter to apply when the frontmatter does not specify one; null or empty applies no filter</param>
         public static void Write(
             MergeGroup group,
             string targetDocumentDir,
             IWarningLogger warningLogger,
-            UnexpectedTagActionEnum defaultUnexpectedTagAction) {
+            UnexpectedTagActionEnum defaultUnexpectedTagAction,
+            IEnumerable<string> defaultNamespaces = null) {
             var fullOutputPath = Path.Combine(targetDocumentDir, group.RelativeOutputPath);
             Directory.CreateDirectory(Path.GetDirectoryName(fullOutputPath));
 
@@ -127,7 +103,7 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                             UnexpectedTagAction = entry.Header.Frontmatter?.UnexpectedTagActionAsEnum ?? defaultUnexpectedTagAction,
                             WarningLogger = warningLogger
                         };
-                        sw.WriteLine(XmlToMarkdown.RenderXmlFile(xmlPath, context, entry.Header.NamespaceFilter));
+                        sw.WriteLine(XmlToMarkdown.ToMarkDown(xmlPath, context, entry.Header.NamespaceFilter ?? defaultNamespaces));
                     }
                 }
             }

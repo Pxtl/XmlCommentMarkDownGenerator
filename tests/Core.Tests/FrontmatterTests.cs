@@ -15,8 +15,12 @@ public class FrontmatterTests {
             ---
             unexpected-tag-action: warn
             merge-sequence: 5
-            assembly-names: Foo, Bar
-            namespaces: NS1, NS2
+            assembly-names:
+              - Foo
+              - Bar
+            namespaces:
+              - NS1
+              - NS2
             output-file-path: sub/out.md
             ---
             """);
@@ -24,8 +28,8 @@ public class FrontmatterTests {
         Assert.NotNull(fm);
         Assert.Equal(UnexpectedTagActionEnum.Warn, fm.UnexpectedTagActionAsEnum);
         Assert.Equal(5, fm.MergeSequence);
-        Assert.Equal(new[] { "Foo", "Bar" }, fm.AssemblyNameList);
-        Assert.Equal(new[] { "NS1", "NS2" }, fm.NamespaceList);
+        Assert.Equal(new[] { "Foo", "Bar" }, fm.AssemblyNames);
+        Assert.Equal(new[] { "NS1", "NS2" }, fm.Namespaces);
         Assert.Equal("sub/out.md", fm.OutputFilePath);
     }
 
@@ -67,7 +71,9 @@ public class FrontmatterTests {
     public void MatchesAssemblyName_NonEmptyList_Filters() {
         var fm = SourceDocument.ReadFrontmatterFromString("""
             ---
-            assembly-names: Foo, Bar
+            assembly-names:
+              - Foo
+              - Bar
             ---
             """);
 
@@ -130,5 +136,15 @@ public class FrontmatterTests {
         }
         Assert.Contains("$schema", json);
         Assert.Contains("$schema", yaml);
+
+        // Derived properties are not frontmatter keys and must not appear.
+        Assert.DoesNotContain("unexpected-tag-action-as-enum", json);
+        Assert.DoesNotContain("unexpected-tag-action-as-enum", yaml);
+    }
+
+    [Fact]
+    public void Schema_Json_IsValidJson() {
+        using var parsed = System.Text.Json.JsonDocument.Parse(YamlFrontmatterSchema.GetJsonSchema());
+        Assert.Equal(5, parsed.RootElement.GetProperty("properties").GetPropertyCount());
     }
 }

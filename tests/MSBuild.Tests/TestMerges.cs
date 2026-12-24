@@ -126,7 +126,8 @@ public class TestMerges {
         var inputDocs = Path.Combine(tempDir.Path, "InputDocs");
         PrepareInputDocsDirectory(inputDocs, "Notes", $@"
 ---
-assembly-names: Keep
+assembly-names:
+  - Keep
 ---
 ## AssemblyNamesMergeMarker
 ".Trim());
@@ -223,7 +224,8 @@ merge-sequence: 1
         var inputDocs = Path.Combine(tempDir.Path, "InputDocs");
         PrepareInputDocsDirectory(inputDocs, "Notes", $@"
 ---
-namespaces: KeepNS
+namespaces:
+  - KeepNS
 ---
 ## NamespacesMarker
 ".Trim());
@@ -243,6 +245,34 @@ namespaces: KeepNS
 
         var allOutput = string.Join("\n", Directory.EnumerateFiles(outputDocs, "*", SearchOption.AllDirectories).Select(File.ReadAllText));
         Assert.Contains("NamespacesMarker", allOutput);
+        Assert.Contains("Keep summary marker.", allOutput);
+        Assert.DoesNotContain("Drop summary marker.", allOutput);
+    }
+
+    [Fact]
+    public void Namespaces_TaskProperty_FiltersMembers() {
+        using var tempDir = new TempDirectory();
+        var inputDocs = Path.Combine(tempDir.Path, "InputDocs");
+        PrepareInputDocsDirectory(inputDocs, "Notes", $@"
+---
+---
+".Trim());
+        var outputDocs = Path.Combine(tempDir.Path, "OutputDocs");
+        PrepareDirectory(outputDocs);
+
+        var xmlPath = Path.Combine(tempDir.Path, "Api.xml");
+        // Members in two namespaces; only KeepNS should survive the task-level filter.
+        File.WriteAllText(xmlPath, MakeMinimalXml("Api", "KeepNS.KeepType.KeepMethod", "Keep summary marker.", "DropNS.DropType.DropMethod", "Drop summary marker."));
+
+        var task = CreateTask(tempDir.Path, inputDocs, outputDocs, xmlPath);
+        task.Namespaces = new ITaskItem[] { new TaskItem("KeepNS") };
+
+        task.Execute();
+        if (null != task.LoggedException) {
+            throw task.LoggedException;
+        }
+
+        var allOutput = string.Join("\n", Directory.EnumerateFiles(outputDocs, "*", SearchOption.AllDirectories).Select(File.ReadAllText));
         Assert.Contains("Keep summary marker.", allOutput);
         Assert.DoesNotContain("Drop summary marker.", allOutput);
     }
