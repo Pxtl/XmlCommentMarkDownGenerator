@@ -32,6 +32,7 @@
       TargetDocumentDirPath="$(TargetDocumentDirPath)"
       MSBuildProjectDirectory="$(MSBuildProjectDirectory)"
       SolutionDir="$(SolutionDir)"
+      Namespaces="$(Namespaces)"
       UnexpectedTagAction="Warn"
     />
   </Target>

@@ -178,6 +178,38 @@ public class PackageIntegrationTests {
     }
 
     [Fact]
+    public void NuGetPackage_Namespaces_Property_FiltersMembers() {
+        var repoRoot = FindRepoRoot();
+        using var temp = new TempDirectory();
+        var feedDir = Path.Combine(temp.Path, "feed");
+        var nugetCache = Path.Combine(temp.Path, "nuget-cache");
+        var consumerDir = Path.Combine(temp.Path, "consumer");
+        var docsDir = Path.Combine(temp.Path, "docs");
+        Directory.CreateDirectory(feedDir);
+        Directory.CreateDirectory(nugetCache);
+        Directory.CreateDirectory(consumerDir);
+
+        var (packCode, packOutput) = RunDotnet(repoRoot, $"pack {MsBuildProjectRelPath} -c Release -o {feedDir}");
+        Assert.True(packCode == 0, $"dotnet pack failed ({packCode}):\n{packOutput}");
+
+        var version = VersionProps.ReadVersion(repoRoot);
+        WriteConsumerProject(consumerDir, feedDir, version,
+            "    <Namespaces>NonMatching</Namespaces>\n");
+
+        var (buildCode, buildOutput) = RunDotnet(consumerDir, "build", new Dictionary<string, string> {
+            ["NUGET_PACKAGES"] = nugetCache
+        });
+        Assert.True(buildCode == 0, $"consumer build failed ({buildCode}):\n{buildOutput}");
+
+        var mdPath = Path.Combine(docsDir, "Consumer.md");
+        Assert.True(File.Exists(mdPath), $"expected markdown at {mdPath}; build output:\n{buildOutput}");
+        var md = File.ReadAllText(mdPath);
+        // The assembly heading is still written; members outside the listed namespaces are filtered out.
+        Assert.Contains("# Consumer #", md);
+        Assert.DoesNotContain("## Type Class1", md);
+    }
+
+    [Fact]
     public void NuGetPackage_ContainsExpectedLayout() {
         var repoRoot = FindRepoRoot();
         using var temp = new TempDirectory();

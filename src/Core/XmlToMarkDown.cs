@@ -45,6 +45,54 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
             return XDocument.Load(xml, LoadOptions.PreserveWhitespace);
         }
 
+        /// <summary>
+        /// Read an xml documentation file, optionally filter its members by
+        /// namespace, and convert it to markdown.
+        /// </summary>
+        public static string ToMarkDown(string xmlPath, ConversionContext context, IEnumerable<string> namespaces = null) {
+            var xml = File.ReadAllText(xmlPath);
+            var doc = ParsePreservingWhitespace(xml);
+            FilterMembersByNamespace(doc, namespaces);
+            return doc.Root.ToMarkDown(context);
+        }
+
+        /// <summary>
+        /// Remove <c>member</c> elements whose namespace is not in
+        /// <paramref name="namespaces"/>.  A null or empty list leaves the
+        /// document unchanged.
+        /// </summary>
+        public static void FilterMembersByNamespace(XDocument doc, IEnumerable<string> namespaces) {
+            if (namespaces == null) {
+                return;
+            }
+            var set = new HashSet<string>(namespaces, StringComparer.Ordinal);
+            if (set.Count == 0) {
+                return;
+            }
+            foreach (var member in doc.Descendants("member").ToList()) {
+                var name = member.Attribute("name")?.Value;
+                if (name == null || set.Contains(GetMemberNamespace(name))) {
+                    continue;
+                }
+                member.Remove();
+            }
+        }
+
+        /// <summary>
+        /// The namespace portion of an xml documentation member name
+        /// (eg. "M:NS.Type.M(int)" -&gt; "NS").  Members with no namespace
+        /// return the empty string.
+        /// </summary>
+        public static string GetMemberNamespace(string xmlDocMemberName) {
+            var body = xmlDocMemberName;
+            var colon = body.IndexOf(':');
+            if (colon >= 0) {
+                body = body.Substring(colon + 1);
+            }
+            var dot = body.IndexOf('.');
+            return dot >= 0 ? body.Substring(0, dot) : string.Empty;
+        }
+
         private static Dictionary<string, string> _MemberNamePrefixDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
             ["F:"] = "Field",
             ["P:"] = "Property",

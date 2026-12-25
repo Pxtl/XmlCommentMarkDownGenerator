@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using System.Xml.Linq;
+using System.Linq;
 using CommandLine;
 using CommandLine.Text;
 
@@ -25,15 +25,66 @@ namespace PxtlCa.XmlCommentMarkDownGenerator {
                 Console.WriteLine(options.GetUsage(parseResult));
                 return;
             }
-            if (!options.ConsoleIn && options.InputFile == null
-                || !options.ConsoleOut && options.OutputFile == null) {
+            if (options.YamlSchema) {
+                PrintSchema(options);
+                return;
+            }
+            if (options.SourceDir != null) {
+                RunMerge(options, parseResult);
+                return;
+            }
+            RunSingle(options, parseResult);
+        }
+
+        static void PrintSchema(Options options) {
+            var format = options.SchemaFormat?.Trim().ToLowerInvariant() ?? "json";
+            switch (format) {
+                case "json":
+                    Console.WriteLine(YamlFrontmatterSchema.GetJsonSchema());
+                    break;
+                case "yaml":
+                    Console.WriteLine(YamlFrontmatterSchema.GetYamlSchema());
+                    break;
+                default:
+                    Console.Error.WriteLine($"invalid --schemaformat '{options.SchemaFormat}': expected 'json' or 'yaml'.");
+                    break;
+            }
+        }
+
+        static void RunMerge(Options options, ParserResult<Options> parseResult) {
+            var inputFiles = options.InputFiles?.ToList() ?? new List<string>();
+            var inputCount = inputFiles.Count;
+            var invalid = options.TargetDir == null
+                || inputCount == 0
+                || options.ConsoleIn
+                || options.ConsoleOut
+                || options.OutputFile != null
+                || !Directory.Exists(options.SourceDir);
+            if (invalid) {
                 Console.WriteLine(options.GetUsage(parseResult));
                 return;
             }
-            // consume Options instance properties
+            var sourceDocuments = Directory.EnumerateFiles(options.SourceDir, "*.md")
+                .Select(f => SourceDocument.Load(f))
+                .ToList();
+            var warningLogger = new TextWriterWarningLogger(Console.Error);
+            foreach (var group in MarkdownMerger.Plan(sourceDocuments, inputFiles)) {
+                MarkdownMerger.Write(group, options.TargetDir, warningLogger, options.UnexpectedTagAction);
+            }
+        }
+
+        static void RunSingle(Options options, ParserResult<Options> parseResult) {
+            var inputFiles = options.InputFiles?.ToList() ?? new List<string>();
+            var inputCount = inputFiles.Count;
+            if ((!options.ConsoleIn && inputCount != 1)
+                || (!options.ConsoleOut && options.OutputFile == null)) {
+                Console.WriteLine(options.GetUsage(parseResult));
+                return;
+            }
+
             var inReader = options.ConsoleIn
                 ? Console.In
-                : new StreamReader(options.InputFile);
+                : new StreamReader(inputFiles[0]);
             using (var outWriter = options.ConsoleOut
                 ? Console.Out
                 : new StreamWriter(options.OutputFile)
